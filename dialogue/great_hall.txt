@@ -1,0 +1,8 @@
+# Old Wick in the Great Hall of level 1.
+wick: Ah. A light. It's been a while.
+matchstick: What is this place?
+wick: The house. Three rooms, and every one of them has gone dark.
+wick: Drawing room to the left, washroom to the right, attic straight ahead. Any order you like.
+matchstick attack: And if I light all three?
+wick: Then the big one behind me wakes up. You'll want to be standing on top of it.
+wick blink: If you go out, run across a red strip. You're a match. You know what to do.

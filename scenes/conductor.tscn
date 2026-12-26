@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/conductor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/conductor_model.gd" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 1.7
+height = 6.0
+
+[node name="Conductor" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1")
+max_hp = 420
+body_radius = 2.0
+respawn_time = 0.0
+model_height = 8.0
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Visual"]
+script = ExtResource("2")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("Shape")

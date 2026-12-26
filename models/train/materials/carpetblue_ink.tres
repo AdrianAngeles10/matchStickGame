@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/house.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://models/house/textures/damask.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/house/textures/damask_n.png" id="3"]
+[ext_resource type="Material" path="res://models/house/materials/_ink.tres" id="4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+next_pass = ExtResource("4")
+shader_parameter/detail = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/bump = 0.5
+shader_parameter/tone_power = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/shadow_a = Color(0.1490, 0.1804, 0.4235, 1)
+shader_parameter/base_a = Color(0.2667, 0.3608, 0.6118, 1)
+shader_parameter/light_a = Color(0.5255, 0.6431, 0.8000, 1)
+shader_parameter/shadow_b = Color(0.4157, 0.2902, 0.4392, 1)
+shader_parameter/base_b = Color(0.6902, 0.4941, 0.4235, 1)
+shader_parameter/light_b = Color(0.9333, 0.7686, 0.5490, 1)

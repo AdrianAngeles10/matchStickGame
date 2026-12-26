@@ -1,0 +1,4 @@
+# After the first evolved monster, in the dining car of level 3.
+matchstick hurt: What the heck was that?!
+matchstick: Wax drips aren't that big. Wax drips don't carry clubs.
+matchstick attack: Are these monsters evolving or something?

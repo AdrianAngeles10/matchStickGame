@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sponge.gd" id="1_ymurr"]
+[ext_resource type="PackedScene" path="res://models/sponge.glb" id="2_25dq1"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ttaad"]
+radius = 0.6
+height = 1.25
+
+[node name="Sponge" type="CharacterBody3D" unique_id=893822494]
+collision_layer = 4
+script = ExtResource("1_ymurr")
+max_hp = 10
+body_radius = 0.75
+model_height = 1.25
+
+[node name="Visual" type="Node3D" parent="." unique_id=607996920]
+
+[node name="Model" parent="Visual" unique_id=482009834 instance=ExtResource("2_25dq1")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1003514546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+shape = SubResource("CapsuleShape3D_ttaad")

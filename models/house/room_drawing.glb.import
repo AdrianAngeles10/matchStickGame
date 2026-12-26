@@ -1,0 +1,183 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dnsh4ur6cb0er"
+path="res://.godot/imported/room_drawing.glb-03c2a33fb1392b0e1e8273305c51c135.scn"
+
+[deps]
+
+source_file="res://models/house/room_drawing.glb"
+dest_files=["res://.godot/imported/room_drawing.glb-03c2a33fb1392b0e1e8273305c51c135.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/brass.tres",
+"use_external/path": "res://models/house/materials/brass.tres"
+},
+"cream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/cream.tres",
+"use_external/path": "res://models/house/materials/cream.tres"
+},
+"darkwood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/darkwood.tres",
+"use_external/path": "res://models/house/materials/darkwood.tres"
+},
+"dustblue": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/dustblue.tres",
+"use_external/path": "res://models/house/materials/dustblue.tres"
+},
+"floorboards": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/floorboards.tres",
+"use_external/path": "res://models/house/materials/floorboards.tres"
+},
+"glass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/glass.tres",
+"use_external/path": "res://models/house/materials/glass.tres"
+},
+"gold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold.tres",
+"use_external/path": "res://models/house/materials/gold.tres"
+},
+"inkpaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/inkpaint.tres",
+"use_external/path": "res://models/house/materials/inkpaint.tres"
+},
+"lightpool": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/lightpool.tres",
+"use_external/path": "res://models/house/materials/lightpool.tres"
+},
+"linen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/linen.tres",
+"use_external/path": "res://models/house/materials/linen.tres"
+},
+"palewood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/palewood.tres",
+"use_external/path": "res://models/house/materials/palewood.tres"
+},
+"paperrose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/paperrose.tres",
+"use_external/path": "res://models/house/materials/paperrose.tres"
+},
+"papersage": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/papersage.tres",
+"use_external/path": "res://models/house/materials/papersage.tres"
+},
+"parquet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/parquet.tres",
+"use_external/path": "res://models/house/materials/parquet.tres"
+},
+"pitstone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/pitstone.tres",
+"use_external/path": "res://models/house/materials/pitstone.tres"
+},
+"red": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/red.tres",
+"use_external/path": "res://models/house/materials/red.tres"
+},
+"rosepaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rosepaint.tres",
+"use_external/path": "res://models/house/materials/rosepaint.tres"
+},
+"rugblue": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugblue.tres",
+"use_external/path": "res://models/house/materials/rugblue.tres"
+},
+"rugcream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugcream.tres",
+"use_external/path": "res://models/house/materials/rugcream.tres"
+},
+"ruggold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold.tres",
+"use_external/path": "res://models/house/materials/ruggold.tres"
+},
+"rugwine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugwine.tres",
+"use_external/path": "res://models/house/materials/rugwine.tres"
+},
+"velvet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/velvet.tres",
+"use_external/path": "res://models/house/materials/velvet.tres"
+},
+"velvetblue": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/velvetblue.tres",
+"use_external/path": "res://models/house/materials/velvetblue.tres"
+},
+"wax": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/wax.tres",
+"use_external/path": "res://models/house/materials/wax.tres"
+},
+"winepaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/winepaint.tres",
+"use_external/path": "res://models/house/materials/winepaint.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/wood.tres",
+"use_external/path": "res://models/house/materials/wood.tres"
+}
+},
+"nodes": {
+"PATH:room_drawing": {
+"mesh_instance/cast_shadow": 0
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

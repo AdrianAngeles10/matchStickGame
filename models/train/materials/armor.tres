@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/house.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://models/works/textures/plates.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/works/textures/plates_n.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/detail = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/bump = 1.0
+shader_parameter/tone_power = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/shadow_a = Color(0.1882, 0.2196, 0.4706, 1)
+shader_parameter/base_a = Color(0.3294, 0.4078, 0.6275, 1)
+shader_parameter/light_a = Color(0.6118, 0.7059, 0.8235, 1)
+shader_parameter/shadow_b = Color(0.2745, 0.2275, 0.4863, 1)
+shader_parameter/base_b = Color(0.4314, 0.4078, 0.5961, 1)
+shader_parameter/light_b = Color(0.6745, 0.6510, 0.7686, 1)

@@ -1,0 +1,233 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cotmymwtvf5kq"
+path="res://.godot/imported/engine.glb-8619d670b2425ce3b781f1e8625b5583.scn"
+
+[deps]
+
+source_file="res://models/train/engine.glb"
+dest_files=["res://.godot/imported/engine.glb-8619d670b2425ce3b781f1e8625b5583.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"boardtan": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boardtan.tres",
+"use_external/path": "res://models/train/materials/boardtan.tres"
+},
+"boardwarm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boardwarm.tres",
+"use_external/path": "res://models/train/materials/boardwarm.tres"
+},
+"boiler": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boiler.tres",
+"use_external/path": "res://models/train/materials/boiler.tres"
+},
+"boiler_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boiler_ink.tres",
+"use_external/path": "res://models/train/materials/boiler_ink.tres"
+},
+"boilerteal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boilerteal.tres",
+"use_external/path": "res://models/train/materials/boilerteal.tres"
+},
+"brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/brass.tres",
+"use_external/path": "res://models/house/materials/brass.tres"
+},
+"brass_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/brass_ink.tres",
+"use_external/path": "res://models/house/materials/brass_ink.tres"
+},
+"chalk_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/chalk_ink.tres",
+"use_external/path": "res://models/works/materials/chalk_ink.tres"
+},
+"copper": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/copper.tres",
+"use_external/path": "res://models/house/materials/copper.tres"
+},
+"embers_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/embers_ink.tres",
+"use_external/path": "res://models/train/materials/embers_ink.tres"
+},
+"gold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold.tres",
+"use_external/path": "res://models/house/materials/gold.tres"
+},
+"gold_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold_ink.tres",
+"use_external/path": "res://models/house/materials/gold_ink.tres"
+},
+"hazard": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/hazard.tres",
+"use_external/path": "res://models/works/materials/hazard.tres"
+},
+"inkiron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron.tres",
+"use_external/path": "res://models/works/materials/inkiron.tres"
+},
+"inkiron_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron_ink.tres",
+"use_external/path": "res://models/works/materials/inkiron_ink.tres"
+},
+"inkpaint_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/inkpaint_ink.tres",
+"use_external/path": "res://models/house/materials/inkpaint_ink.tres"
+},
+"lampglow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/lampglow.tres",
+"use_external/path": "res://models/train/materials/lampglow.tres"
+},
+"lampglow_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/lampglow_ink.tres",
+"use_external/path": "res://models/train/materials/lampglow_ink.tres"
+},
+"panenight": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/panenight.tres",
+"use_external/path": "res://models/works/materials/panenight.tres"
+},
+"panerose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/panerose.tres",
+"use_external/path": "res://models/train/materials/panerose.tres"
+},
+"panewarm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/panewarm.tres",
+"use_external/path": "res://models/train/materials/panewarm.tres"
+},
+"platewine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/platewine.tres",
+"use_external/path": "res://models/works/materials/platewine.tres"
+},
+"red_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/red_ink.tres",
+"use_external/path": "res://models/house/materials/red_ink.tres"
+},
+"redmetal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/redmetal.tres",
+"use_external/path": "res://models/works/materials/redmetal.tres"
+},
+"ruggold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold.tres",
+"use_external/path": "res://models/house/materials/ruggold.tres"
+},
+"ruggold_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold_ink.tres",
+"use_external/path": "res://models/house/materials/ruggold_ink.tres"
+},
+"signred": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/signred.tres",
+"use_external/path": "res://models/train/materials/signred.tres"
+},
+"signred_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/signred_ink.tres",
+"use_external/path": "res://models/train/materials/signred_ink.tres"
+},
+"slat": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/slat.tres",
+"use_external/path": "res://models/train/materials/slat.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/steel.tres",
+"use_external/path": "res://models/house/materials/steel.tres"
+},
+"steel_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/steel_ink.tres",
+"use_external/path": "res://models/house/materials/steel_ink.tres"
+},
+"teal_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/teal_ink.tres",
+"use_external/path": "res://models/works/materials/teal_ink.tres"
+},
+"tread3": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/tread3.tres",
+"use_external/path": "res://models/train/materials/tread3.tres"
+},
+"winemetal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/winemetal.tres",
+"use_external/path": "res://models/works/materials/winemetal.tres"
+},
+"winemetal_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/winemetal_ink.tres",
+"use_external/path": "res://models/works/materials/winemetal_ink.tres"
+},
+"winepaint_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/winepaint_ink.tres",
+"use_external/path": "res://models/house/materials/winepaint_ink.tres"
+}
+},
+"nodes": {
+"PATH:engine": {
+"mesh_instance/cast_shadow": 0
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

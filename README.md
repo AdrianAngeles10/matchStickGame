@@ -1,0 +1,428 @@
+# Matchstick (Godot 4.7)
+
+Open Godot, Import, pick `project.godot`, press F5. The main menu has the four levels, the old test arena and the settings.
+In a level, R takes you back to the last checkpoint. The keys 1 to 4 and T only work in the arena.
+
+## Controls
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move / look | WASD / mouse | left / right stick |
+| Jump, double jump, wall jump | Space | A |
+| Dash (one per airtime) | Shift | B or RB |
+| Lock on / off (flick the mouse or stick sideways to switch) | Q or middle click | Right stick click |
+| Attack (L) | Left click or J | X |
+| Heavy (R) | Right click or K | Y |
+| Change weapon (once he has two) | F or mouse wheel | LT |
+| Swing, pull (grapple in hand, hold it) | Left click | X |
+| Fly to it, up onto a roof (grapple in hand) | Right click | Y |
+| Grapple right away, whatever is in his hand | C or a side button on the mouse | RT |
+| Set flame: Ember / Flame / Blaze | 1 / 2 / 3 | D-pad left / down / right |
+| Warp to surf lane | 4 | D-pad up |
+| Respawn enemies | R | Back |
+| Talk, look, work a lever, dial, bell or tile | E | LB |
+| Skip a cutscene | Hold E | Hold LB |
+| Reset player | T | |
+| Pause | Esc or P | Start |
+
+These are the starting buttons. All but the arena ones can be changed in the pause menu, under Settings, Buttons.
+
+## Testing
+These only work when the game runs from Godot. A finished, exported game doesn't have them (`scripts/test_tools.gd`).
+
+| Key | What it does |
+|---|---|
+| N | On to the next checkpoint. In a cutscene it skips it, in a boss fight it beats him, at the end of a level it goes to the next one. Pressing only N takes you through the whole game |
+| B | Back one checkpoint, with its puzzles unsolved again |
+| H | No damage, on and off |
+
+The pause menu has every checkpoint of the level under **Jump to**. Jumping ahead lights the lamps you skipped, so the last door opens.
+
+## Pause menu
+Resume, Moves (the combo list), Settings, Jump to (for testing), Last checkpoint, Start level over, Main menu, Quit game.
+
+- Works with the mouse, the keyboard (WASD or arrows, Enter, Esc) and a controller (stick or D-pad, A, B). Q and E, or LB and RB, turn the settings pages.
+- **Graphics:** quality, sharpness, smooth edges, shadows, glow, brightness, full screen, V-sync, frame limit, frame rate. Full screen only does something when the game runs in its own window, not inside the editor.
+- **Sound:** everything, music, effects, mute when you leave the window. 80 is how the game was mixed.
+- **Camera:** field of view, camera movement, screen shake, speed lines, mouse and stick speed, flipped axes.
+- **Buttons:** every button, for keyboard and controller. **Controller:** vibration, dead zone, Xbox, PlayStation or Nintendo pictures.
+- Pulling the controller out pauses the game. Everything is remembered in `user://settings.cfg`.
+
+## Dodging and running out of breath
+- **Dash as something hits you** (or get out from under it in time) and it misses: the world slows down for half a second. Jumping a boss's shockwave counts too. `dodge_time`, `dodge_slow` and `dodge_seconds` on the Player.
+- A dash doesn't get you through machines: presses, blades, stoves, barrels, signals and sliding luggage.
+- **Spamming heavy attacks takes his breath.** He has five in him (the puffs under the health match). Use them all in a row and he stops, bends over and pants. Leave it for a second, or mix in light attacks, and it comes back. A heavy that ends a combo (L L R, L R) is free. `breath_max`, `breath_back` and `tired_time` on the Player.
+
+## Moves
+Combos (L = attack, R = heavy). Press the next button within about 0.4 seconds.
+
+| Where | Input | Move | What it does |
+|---|---|---|---|
+| Ground | L L L | Lunge | Jab, slash, long thrust |
+| Ground | L L R | Down strike | Leap and drive the needle into the floor, shockwave |
+| Ground | L R | Rising hook | Launches the enemy, you go up with it |
+| Ground | R | Pierce | Dash straight through; nothing can hit you |
+| Ground | R R | Backstitch | Pierce back through what you just passed |
+| Ground | R R L | Pinwheel | Double spin, big knockback all around |
+| Air | L L | Uppercut | Slash, then launch higher |
+| Air | L L R | Meteor | Spike the enemy into the floor, huge shockwave |
+| Air | R | Plunge | Dive straight down; works after a single L too |
+
+**On a launched enemy** (Rising hook and Uppercut launch them). Hits keep you both floating, and give back your
+air combo, double jump and dash.
+
+| Input | Move | What it does |
+|---|---|---|
+| L L L | Running stitch | Five fast stabs |
+| L L L L | Bobbin spin | Spin that hits everything around you |
+| L R | Thread through | Dash straight through the enemy in mid-air |
+| L R R | Loop back | Dash back through |
+| L R L | Bobbin spin | Spin right after threading through |
+| ...then R | Meteor | Spike it into the floor |
+
+## The Grapple
+An iron hook, a long rope and a winch.
+
+| What | How |
+|---|---|
+| Swing | Jump and hold attack. Let go on the way up. Any wall in the city will do, and he finds a good spot by himself. Gold rings are the best ones |
+| On the rope | Dash gives him a kick, jump throws him off upward. Letting go gives the double jump and the dash back |
+| Fly to it | Heavy. At a wall that's up and over the edge, 13 meters above where the hook bites |
+| Pull | Hold attack on anything with a red ring: handles, ropes, lamps, bridges |
+| Enemies | Attack drags them over and pops them up, with the needle already drawn. Heavy flies him into them. The big ones don't come, so he goes |
+| On a cart or barge | Hook a gold ring ahead and hold: it comes along |
+
+Steel (the plain blue stuff) doesn't take a hook. He gets it at the end of level 3 and keeps it (`user://progress.cfg`). In levels 1 to 3 it only catches enemies. The test arena has a yard for it, to the right of the start.
+With it in his hand, R does nothing.
+
+- **Numbers** (reach, swing speed, winch, release): the top of `scripts/grapple.gd`.
+- **Model:** `models/grapple.glb`, editable in `models/source/grapple.blend`. Drum, Hook and Muzzle are separate parts, keep their names. Its colors are `models/textures/palette_gun.png`.
+- **How he gets it:** `scripts/gun_scene.gd`. `reward` on a level's root node switches it on. When there's a boss to drop it: `await GunScene.play(level, where_it_fell)`.
+- **Swinging from walls in a level of yours:** turn on `hook_anywhere` on its root node. Steel on a block (`steel`) keeps the hook out, and a `RingsOnly` box does it for a whole room.
+- **The old pistol** is in `old_pistol/`, script, model and picture. Nothing uses it.
+
+Enemies get heavier the longer you juggle and drop after `juggle_limit` air hits (on each enemy, 26 by default).
+An enemy that runs out of health in the air bursts within `burst_delay` (0.3 seconds), however much you hit it.
+
+Long route: L R (up), L L L L R.
+
+- **Dash jump:** jump during a dash to keep the dash speed.
+- **Surf:** land on a ramp or half-pipe and you ride by yourself. A/D carve up and down, W goes faster, S rides back,
+  Shift bursts, Space launches. Go over the edge of a half-pipe and you fly up and drop back in.
+- **Air strafe:** when moving fast, steer gradually to keep your speed.
+
+## Rules I had to pick (change if you like)
+- 3 landed hits grow the flame one size. Any enemy hit drops one size.
+- There is no death: at Ember you just get knocked back.
+- Moth at normal Flame hovers and dives occasionally. At Blaze it calls 4 small moths.
+- Sponge burns for a shorter time than the others (it's wet). Hard hits (lunge, uppercut) knock it
+  tumbling; it bounces off floors and walls, and can't douse you until it lands upright.
+- Dead enemies return after 6 seconds, or immediately with R.
+
+## Level 1: The Unlit House
+`scenes/level_01.tscn`. An entrance hall teaches the basics, then the Great Hall opens into three wings you can do in
+any order. Light the flame at the end of each wing and the climb up the Great Candle appears.
+
+**Solutions**
+- Entrance: light the candle. Jump and swing at the rope. Dash the orange strip, then hit the wax wall.
+- Drawing room: light gold, blue, red, white. Then hit the 2nd and 4th candle of the row. Then light the short candle and run.
+- Washroom: take a flame from the red strip and cross while each waterfall is off. Lure the Sponge onto the pink plate.
+  Light the ferry candle and ride across.
+- Attic: wall jump up. Stand in the basin to go dark, then walk through the moths. Beat everything. Light the three candles
+  within 14 seconds. Surf home, and carve over the orange strips for speed.
+
+The three wing flames have to burn before the Great Candle will catch (`locked_until` on `Hall/Goal`). The candle is too slick to climb,
+and a drape and a shower curtain close off the far side of both water crossings until their own candle is lit. `slippery` on any block or mover turns wall jumps off.
+
+**Health:** the match under the flame meter. `max_health` is on the player. Hits still shrink the flame, and also burn off a piece of the match
+(heavy boss attacks burn off two). Finishing an enemy or knocking the boss down gives one back, a new checkpoint fills it up.
+At zero you get the "Burnt out" screen (`scripts/ui/death_screen.gd`) and go back to the last checkpoint, or straight into a fresh boss fight.
+
+**Music:** `music/unlit_house.ogg`, set on the level's `music`. `music_volume` is right under it.
+
+### The Snuffer
+Lighting the Great Candle wakes the boss. `_fly_in` is its lap of the hall with the camera behind it. Its cutscene and the ending are in `scripts/level/level.gd` (`_boss_arrives`, `_boss_beaten`).
+- `scenes/snuffer.tscn`: health (`max_hp`) and `poise`, the damage it takes before it falls over. It takes extra damage while it's down.
+- `scripts/snuffer.gd`: what each attack does. `_choose` decides which ones it uses at which distance. Below half health it speeds up and learns the spin.
+- `scripts/snuffer_poses.gd`: every pose and animation, as lists of [time, pose].
+- Slash its thrown feathers to send them back. Get it to dive into the candle or a wall and it knocks itself out. Jump over the slam rings.
+- Model source: `models/source/snuffer.blend`.
+
+## Level 2: The Match Works (block-out)
+`scenes/level_02.tscn`, reached through `scenes/smoke_break.tscn`. Everything is still plain blocks.
+First half: yard, saw line, dip hall, tower, press line, chute, boiler room. Lighting the furnace opens the way through it.
+Second half: the engine hall and its three wings, in any order (splint room, steam shaft, sorting floor). Each has a burner.
+All three burners start the lift, up to the last line and the Foreman's floor. The goal is the lamp at the end.
+A boss can go there later: set `boss_scene` on the level root and lighting that lamp calls it.
+
+Eight golden matches are hidden around the level. Each gives one more health until the level ends.
+
+New pieces in `scripts/level/`:
+- `conveyor.gd`: carries you along its -Z. `reversed_by` flips it with a switch.
+- `press.gd`: slams down, 2 damage. `offset` staggers a row of them.
+- `saw_blade.gd`: slides along `travel`, 1 damage.
+- `vent.gd`: hot air that lifts you, always on or timed.
+- `tip_vat.gd`: red tip mix that blows you upward at full Blaze.
+- `fuse.gd`: light one end, a spark runs to the other. Running water stops it.
+- `big_wheel.gd`: turning wheel with level platforms.
+- `fuse_board.gd`: floor tiles you turn by swinging on them. `rows` is the layout (I straight, L corner, lower case = bolted), `turns` how each one starts.
+- `valve.gd`: a wheel to hit. `seconds` makes it turn itself off, `linked` keeps valves in step. Vents and doors take it as an input.
+- `arena_waves.gd`: locks you in and sends enemies in `waves`. `time_limit` puts it on a clock.
+- `cracked_wall.gd`: breaks after a few hits. `gold_match.gd`: the reward behind it.
+
+Jumping: one double jump per trip off the ground. Wall kicks chain between walls that face each other, plus one spare kick off the same wall. `wall_grace` and `wall_reach` on the player set how forgiving they are.
+
+### The scene in between
+`scripts/smoke_break.gd` runs it, `dialogue/smoke_break.txt` holds the lines. Lines starting with `*` are cues: camera shots
+(`wide`, `him`, `stub`, `both`) and what he does (`drag`, `exhale`, `lookup`). `Dialogue.start(file, true)` shows any dialogue this way.
+
+### Building your own puzzles
+Everything is a normal node under `Intro`, `Hall`, `West`, `Washroom` or `Attic`. Duplicate one, move it, change it in the Inspector.
+Or add a StaticBody3D or Node3D and drop a script from `scripts/level/` on it.
+If you change the size of a piece and it looks the same, save and reopen the scene (plain blocks update right away).
+
+| Script | What it is |
+|---|---|
+| `block.gd` | Plain block: size, color. `blocked_above` stops players from getting over it |
+| `candle.gd` | Light it by hitting it. `burn_time` makes it go out, `needs_flame` 2 needs Blaze |
+| `candle_puzzle.gd` | Groups candles: all lit, in the right order, or neighbors toggle |
+| `rope.gd`, `plate.gd`, `enemy_gate.gd` | Burn it, weigh it down with a Sponge, beat these enemies |
+| `mover.gd` | Door, lift or moving platform |
+| `light_block.gd` | Block that is only solid while something is lit |
+| `striker.gd` | Strip that raises your flame when you dash over it |
+| `water.gd`, `waterfall.gd` | Puts you out. Deep water also sends you to the checkpoint |
+| `wax_wall.gd`, `moth_curtain.gd` | Only Blaze gets through / only Ember gets through |
+| `surf_pipe.gd` | Half-pipe: length, radius, how far the sides curve. Tilt it to make a slide |
+| `boost_strip.gd` | Shoots you forward while surfing |
+| `checkpoint.gd` | Where you come back |
+
+To connect things, add the candle, puzzle, rope, plate or gate to the `inputs` list of a door, platform or light block.
+It switches on when all of them are on (or any of them, with `any_input`).
+
+## Level 3: The Night Train
+`scenes/level_03.tscn`. Pick it on the main menu, or press Next after level 2.
+
+The train stands still and the night moves past it, so floors and jumps behave as usual. That's the `Train` node (`scripts/level/train_ride.gd`): speed, rocking, scenery and the wheel noise.
+
+From back to front: **the roof** (no enemies), **the safe room**, luggage, dining car, kitchen, sleeper, along the outside, the other train, mail, *let the back half go*, cage car, toy car, cellar, cranes, parlor, runaway luggage, the dark car, coal chutes, tender, the engine. After the last fight in the tender, the lever at the back cuts off everything but that one car. The goal is the lever at the very front: he doesn't stop the train, he drives it to the city. 9 golden matches.
+
+The levers, dials, bells and the toy railway are all worked with **E**, so a combo next to them can't set them off (`scripts/level/usable.gd` says how to make your own). Things you light or break are still hit.
+
+### Keeping your balance
+- **A / D** throw his weight left and right. **Hold Shift** to get low: slow, but steady. **Space** hops, even straight out of a crouch.
+- Lean too far and he slaps down and holds on. Over the edge and he's back at the last checkpoint.
+- **Gusts** push hard and blow your flame out unless you're low behind something. **Low signals** (striped bars): get under them.
+- How wobbly he is: the numbers at the top of `scripts/balance.gd`. `TOPPLE` is the big one: lower is easier. Wind, gusts and signals are set on each `Walk` node (`scripts/level/roof_walk.gd`).
+
+### New pieces to build with
+| Node | What it does |
+|---|---|
+| `TrackLever` | A lever (E). **After** keeps it stuck until something else is done. With **Leans** on, the whole train leans with it |
+| `Trunk` | Slides across the car when its lever flips. **Contrary** goes the other way |
+| `Rocker` | Makes the train lean back and forth by itself |
+| `BarrelRun` | Barrels that roll to the low side. Slash them or stay high |
+| `Bell` + `BellSong` | They play a tune, you play it back (E) |
+| `Dial` + `DialLock` | Number wheels (E) and the right code |
+| `Thought` | Something he says to himself once a switch is on |
+| `EnemyRest` | These enemies stop coming back once a switch is on |
+| `HotPlate` | Glows, then flares |
+| `Swing` | A crate on a crane |
+| `DriveRod` | A platform that goes round and round |
+| `PoleRun`, `Sweeper` | Things that whip past the train |
+| `Uncoupler` | Rolls parts of the level away for good |
+| `Curio` | Something to look at. What he says is a file in `dialogue/train/` |
+| `QuietRoom`, `DarkZone` | Muffled music, lights out |
+
+### The opening
+`scripts/train_scene.gd`: the bridge, the jump, hanging off the back rail and drawing the needle. The poses are in the table at the top. Turn off **Train Opening** on the level's root node to skip it while you're working.
+
+### The end
+`TrainScene.drive()` in the same file. The city is three painted cards, `models/city/*.png`, put up by `scripts/level/city_line.gd`.
+
+## Level 4: The City (block-out)
+`scenes/level_04.tscn`. Pick it on the main menu, or press Next after level 3. All blocks, no models yet. He has the grapple here from the start.
+
+Fifteen rooftops, a lift down, a sunken street full of cars, and then the city around the square. From there: the canal (south), the department store (east) and the trains (west). Each of those ends at a street lamp, and so does the way in through the market. Four lamps open the clock tower (north). The goal is the great lamp on top. There's room up there for a boss.
+
+From the lift on you can go anywhere, over the roofs or through the streets. Four golden matches are on high roofs around the square, with guards.
+Fall off a roof before the lift and he's back at the last checkpoint. Down in the streets he just lands.
+
+Long things to pull down: the bridge after the station, the dead chimney, the drawbridge at the end of the car street.
+
+He can clear about 46 m with nothing but jumps and dashes, and much more with attacks in the air. So the gaps are 47 to 66 m, nothing is built in them, and behind every bridge is a gate with the bridge in its **Inputs**: it only opens once the bridge is down.
+
+### Answers
+| Where | Answer |
+|---|---|
+| Hotel sign | Pull E and L |
+| Big glass roof | 21 panes, one path. Numbers count from the near left corner: (2,1) (3,1) (4,1) (5,1), (5,2) (4,2) (3,2), (3,3) (2,3), (2,2) (1,2), (1,3) (1,4) (1,5), (2,5) (3,5), (3,4) (4,4) (5,4), (5,5) (4,5) |
+| Weather vanes | Red once, teal once, yellow twice, purple once |
+| Chimneys | Hit handles 2 and 3, only the third stays open |
+| Lift | 4 2 5 |
+| Scales | The sacks of 1, 4 and 5 |
+| Crane pit | Pull from the far side, left, near, right, far, right, far |
+| Warehouse | Blue mirror three pulls. Red one, yellow one |
+| Clock shop | +45 four times, +20 twice (3:40) |
+| Gas works | Red, blue and yellow, once each |
+| Bells | Yellow, red, green, blue, purple. It's on the wall |
+
+### New pieces to build with
+| Node | What it does |
+|---|---|
+| `GrappleRing` | A gold ring to swing from. **Wire** hangs it across a street, **Travel** makes it go to and fro |
+| `PullBridge` | Stands on end, comes down toward +Z when he hauls. **Size** is width, thickness, length. **Round Shape** makes it a chimney. The longer it is, the further away you can hook it |
+| `PullRing` | A handle on a plate. **Seconds** makes it snap back, **Toggles** flips it with every pull |
+| `RingRow`, `DuckGallery` | Several of them: all, in order, or popping up |
+| `HangingLoad` | Pull the ring in its rope, it drops. **Must Hit** makes it aim for a spot, **Carries** hangs a keg on it |
+| `PowderKeg` | Blows up `CrackedWall`s with **Tough** on, and the next keg |
+| `TowCart` | He tows himself along on it |
+| `LightBeam`, `LightMirror`, `LightEye` | A beam, a mirror that turns an eighth with every pull, and what it has to reach |
+| `CityLamp`, `MothSwarm` | A lamp with a pull chain, and moths that leave for it |
+| `NeonSign`, `WindowWall` | Letters you can pull out, windows that light up |
+| `Searchlight` | Sweeps. Yank it and it's dark for a while |
+| `Turner` | Turns a quarter every time one of its switches flips |
+| `OnceFloor` | Panes that hold once. Draw the floor with `#` and `.` |
+| `Chimney` + `ChimneyNet` | Lids that flip each other |
+| `MarketScales`, `TownClock`, `GasNet` + `GasValve`, `CraneYard` | One puzzle each, all numbers in the Inspector. The crane's crate slides toward the side he pulls from |
+| `Mannequin` | Walks while nobody looks, heavy enough for a plate |
+| `TrafficLane` | Cars or a tram, stopped by a switch |
+| `CanalLock`, `PointsRide`, `RocketLift`, `ZipLine` | Things to ride |
+| `ClearWall` | Invisible. Stops him, not the camera. **Bars** or **Glass** makes it something to see |
+| `StandOn` | On when he stands there |
+
+## The house
+Everything you see in level 1 was modeled in Blender. The game still collides with the simple blocks from before; they're
+just invisible now (`show_block` on a block brings it back).
+- **Editable file:** `models/source/house.blend`, one collection per room or prop. To change one, edit it, select everything in
+  its collection, and export glTF Binary over the same file in `models/house/` (Images: None, Vertex Colors on, Apply Modifiers on).
+  If you move a wall or floor, move the matching block in Godot too.
+- **Props:** drag any `.glb` from `models/house/` into a level. Collision is included. The level's own props are under `PropsHall`,
+  `PropsAttic` and so on.
+- **Colors:** each `.tres` in `models/house/materials/` is one painted material: shadow, base and light colors, plus a second set for
+  patterns. Change it once and it changes everywhere. The `_ink` versions add the outline.
+- **Texture and normal maps:** `models/house/textures/`. In the plain ones red is lighter/darker, green picks the second color, blue is ink.
+- **How dark it is:** the shader global `house_dark`, 0 (bright) to 1 (nearly night), in Project Settings > Globals > Shader Globals. It starts at 0.85.
+- **Morning:** the shader global `house_light` goes from 0 (dusk) to 1 (morning). `level.gd` raises it as you light the wings.
+
+### The evolved three
+
+- **Candelabrute, Lantern Moth, Ironwool:** `scenes/candelabrute.tscn`, `lantern_moth.tscn`, `ironwool.tscn`. Drag one into any level. Health, damage, speed and how often Ironwool spins are in the Inspector. All three stand in the test arena, behind you on the right.
+- **How they evolve:** `scripts/evolve_scene.gd` runs after the Foreman. What they say is in `dialogue/evolve.txt` and `dialogue/evolve_end.txt`.
+- **The transformation itself:** `scripts/transformation.gd` (`await Transformation.play(parent, "moth")`). Camera shots, colors and the moment each part grows are in the lists at the top. Models are in `models/evolve/`, sound is `sfx/evolve_cue.wav`.
+- **New cutscenes:** wait with `await level.tick()` or `await level._pause(seconds)`, never with `get_tree().physics_frame`. That one keeps ticking behind the pause menu.
+- **Music:** each level has its own `Music` and `Music Volume` on the root node. Level 1 plays `music/jazz_break.ogg`.
+
+### The Match Works
+
+- **Rooms:** `models/works/room_*.glb`, one per area. They only do the looking good. The solid parts are still the plain blocks in
+  `scenes/level_02.tscn`, with **Show Block** turned off. Turn it back on for a block to see where it is.
+- **Machines:** presses, saws, valves, doors, shutters, rafts and chutes are in `models/works/` too, and stretch to the size set in the Inspector.
+- **Colors:** `models/works/materials/`, same idea as the house: shadow, base and light for each paint. Change one and every wall with that paint changes.
+- **Edit a model:** File > Import > glTF in Blender, change it, export over the same file (Images: None, Vertex Colors on).
+
+### The Night Train
+- **Cars:** `models/train/`, one model per car, plus an `_out` one for the outside. The solid parts are the plain blocks in `scenes/level_03.tscn`, with **Show Block** turned off.
+- **Colors:** `models/train/materials/`. The train goes from teal at the tail to wine and ink at the engine. Change one paint and every car with it changes.
+- **How dark it is:** **Dark** on the level's root node (0 is bright, 1 is nearly night). Lamps are the `Lamp` lights inside each car.
+- **Trees:** flat drawings, 16 of them on one sheet, `models/train/trees.png` (4 by 4). Paint over it in any image editor. `TREE_DECK` at the top of `scripts/level/train_ride.gd` says how often each one turns up. `shaders/passing_card.gdshader` turns them to face you.
+- **The rest of the night outside:** the `land_*` models. How many there are and how close is in `scripts/level/train_ride.gd`. The moon is `shaders/moon.gdshader`.
+- **Moving pieces:** trunks, doors, bells, levers, hanging crates, rods and wheels are in `models/train/` too.
+- **Editable file:** `models/source/train.blend`, one collection per model.
+
+## Tuning
+- Movement: select the Player node in `scenes/player.tscn`; numbers are in the Inspector.
+- Surf speed and carving: the "Surf" group on the Player node.
+- Camera: select `CameraRig` in `scenes/player.tscn`. `motion` turns all the extra movement up or down (0 = steady),
+  `punch_power` is only the zoom punches, and "Surf view" has the ramp camera. With a wall right behind him it swings up and looks down (`ROOMY` at the top of `scripts/camera_rig.gd` is how soon).
+- Combo damage, reach, timing, launch: `ATTACKS` table at the top of `scripts/player.gd`.
+- Button patterns: `GROUND_COMBOS` and `AIR_COMBOS`, right below it.
+- Level: drag or duplicate the blocks under `Level` in `scenes/arena.tscn`.
+  Any slope between roughly 47 and 72 degrees can be surfed.
+- Sounds: overwrite any file in `sfx/` with your own, same name.
+- Music: on each level's root node, under Music. Level 2 plays `music/night_shift.ogg`: 140 BPM, plays from the top once, then jumps from 1:22.29 back to 0:06.86 (44 bars). The jump is `loop_offset` in the Import tab, and the file ends where it jumps.
+
+## Art
+- **Models:** `models/*.glb`, made in Blender. The editable file is `models/source/matchstick_characters.blend`.
+  To change one: edit it, select that character's objects, export glTF Binary over the same `.glb`
+  (Images: None, Shape Keys on). Keep the joint names (ArmR, ForeR, Needle...), the animation uses them.
+- **Palette:** every color is one of 32 swatches in `models/textures/palette.png`.
+  Columns are ink / shadow / base / light. Repaint it and the character bodies change.
+- **Enemy deaths:** each enemy has its own in `scripts/deaths.gd` (wax crown, moth powder, sponge pop), with a second version if it was on fire.
+  A new enemy gets a plain puff until you override `_explode()`.
+  Effect colors are the constants at the top of `scripts/fx.gd`; arena colors are on the blocks in `arena.tscn`.
+- **Faces:** drawn in `models/textures/faces.png`. Rows: Matchstick, Wax Drip, Moth, Sponge.
+  Columns: normal, blink, hurt, attack. Paint over it in any image editor.
+- **Shading:** `shaders/toon.gdshader` (hue shift, ink hatching) and `toon_outline.gdshader`.
+- **On the train roof:** getting low and crawling is `_low_pose` in `scripts/matchstick_model.gd` (`STRIDE` is how far he reaches). `_fit` keeps his feet on the floor, not in it, in every move.
+- **Poses:** tables of joint angles in `scripts/matchstick_model.gd`. Starting to run, stopping and the idle fidgets are in `ACTS` at the top,
+  written as key poses with times. `fidget_after` and `sit_after` are on the Visual node in `scenes/player.tscn`.
+- **Sponge physics:** Sponge node, "Squishy physics" in the Inspector (bounciness, wobble, tumble threshold).
+
+## UI and dialogue
+- **HUD:** `scripts/hud.gd`. Flame meter, combo inputs, enemy health bars, talk prompt.
+- **Panels:** `scripts/ui/cloth_patch.gd` draws the torn dark shapes. Change the seed for a different one, the colors are at the top.
+- **Pause menu:** `scripts/ui/pause_menu.gd`; its lists are `scripts/ui/menu_list.gd` and the button pictures `scripts/ui/key_cap.gd`.
+- **Settings:** `scripts/settings.gd`. `DEFAULTS` at the top is what a new player starts with.
+- **Button names in signs and messages:** write `{jump}`, `{dash}`, `{attack}`... and the player sees the button they really use.
+- **Pictures:** `ui/*.svg` (flames, matches, needle).
+- **Write a conversation:** make a text file in `dialogue/`, one line each: `matchstick attack: You're dripping on my floor.`
+  The expression (normal, blink, hurt, attack) is optional. The first speaker stands on the left.
+- **Someone to talk to:** drag `scenes/npc_old_wick.tscn` into a level and set its `dialogue` file in the Inspector.
+- **From code:** `Dialogue.start("res://dialogue/old_wick.txt")`, then `await Dialogue.finished`.
+- **New characters:** add an entry in `scripts/ui/cast.gd` (name, model, portrait camera, voice pitch).
+- Fonts: Caveat Brush and Vollkorn, both free under the SIL Open Font License (license files in `ui/fonts`).
+
+## Wax Drip throws
+`scripts/wax_drip.gd`: from `throw_from` to `throw_to` meters it rips a lump off its head and throws it (`throws` off turns that off).
+`scripts/wax_blob.gd` is the lump. Slash it to send it back. Puddle size and time are at the top of the file.
+
+## The Foreman (level 2 boss)
+- `scripts/foreman.gd`: the fight. `LENGTH` is how long each move takes, `_choose` picks them, `_want` holds the poses. Health and size are in `scenes/foreman.tscn`.
+- `scripts/foreman_scene.gd`: the entrance, step by step.
+- `scripts/slag_blob.gd`, `scripts/slag_puddle.gd`: his lava lumps (slash them back) and burning floor.
+- `models/foreman.glb`: one long mesh. `shaders/toon.gdshaderinc` bends it, `shaders/lava.gdshader` is the lava.
+At half health the silver shell bursts, he speeds up, and he coughs up a match that fills your health back up (`scripts/level/health_drop.gd`).
+You can't walk, dash or pierce into him: `BULK` is his shape, as circles down his back.
+
+## The Conductor (level 3 boss)
+He's in the wagon behind the engine. Walk in and the way out shuts. At half health his coat burns off, he goes down on all fours and something that fills you up falls out of his hat. If you die while he's red, you start again with him red.
+- `scenes/conductor.tscn`: **Max Hp** (420) is how long he lasts, **Poise** (85) is how much damage puts him on one knee.
+- `scripts/conductor.gd`: the fight. `FIRST` and `SECOND` are his moves in each form, `_choose()` picks one by how far away you are, `_behave()` is what each one does and when it hurts.
+- `scripts/conductor_moves.gd`: how long every move takes and all its poses.
+- `scripts/conductor_scene.gd`: how he comes in, how he changes, how he goes, and starting over.
+  - `_arrive()` is the door: three knocks, then `FEET`, `TOP` and `OUT` say how many seconds the camera is on his hooves, up at the antlers, and all the way back. `_dragged()` is how fast the door opens.
+  - `_finish()`, `_off()` and `_gone()` are the finishing move: strike anywhere, over the side, off the train.
+- `scripts/level/heavy_door.gd`: his door. `slide(0 to 1)`, `rattle(0 to 1)`, `slam_shut()`. **Inputs** open it for good, like any other door.
+- `strut` on his body (`conductor_model.gd`) is his walk in scenes: half the length of a step, with his hips, shoulders, arms and neck in it. 0 is the quick walk he fights with.
+- Sounds: `deer_stomp1` to `3`, `deer_hoof`, `deer_snort`, `deer_bellow`, `deer_fall`, `door_grind`, `door_bang` and `scrape` in `sfx/`.
+- `scripts/level/boss_fight.gd` (`Tender/Fight` in level 3): the room, and the gates that shut.
+- What he throws: `ticket_card.gd` and `antler_fire.gd` (both can be slashed back at him), `coal_drop.gd` (coal from the sky), `shock_wave.gd` (the ring you jump over). `floor_mark.gd` is the red ring that shows where something lands.
+- `scripts/conductor_model.gd`: his body. `go(pose, delta)` moves him, `STAND` and `BEAST` are his two ways of standing, `set_line(metres)` moves the burning line up him, `set_fire(0 to 1)` lights the antlers.
+- `models/conductor.glb`, Blender file in `models/source/conductor.blend`, skin in `shaders/conductor.gdshader`.
+
+| First form | What it does | Way out |
+| --- | --- | --- |
+| Hole Punch | hammers the ticket punch into the floor, a ring runs out | get out from under it, jump the ring |
+| Claw Swipe | there and back | stay out of reach |
+| Snap Snap Snap | three lunges in a row | step to the side |
+| Tickets | a fan of tickets, twice | slash one and it flies back |
+| Stomp | when you hug his legs | jump |
+| Whistle | coal falls out of the sky | watch the red rings |
+
+| Red form | What it does | Way out |
+| --- | --- | --- |
+| The Express | charges the length of the wagon | dash aside, he gets stuck in the wall |
+| Pounce | leaps on you | leave the ring before he lands |
+| Antler Sweep | both ways, on fire | stay back |
+| Antler Fire | nine fireballs | slash them back |
+| Fire Breath | sweeps it across | dash through |
+| Drum Roll | left fist, right fist, both | jump three rings |
+| Back Kick | for anyone behind him | don't stand there |
+
+## Cutscenes
+Hold **E** to skip one. The rest of the scene is played in one go behind a black screen, so everybody ends up where they should. For that to work, wait with `await level.tick()`, `await level._pause(seconds)` or `await level.done(tween)`, never with `get_tree()`, and tell the HUD when it starts and ends: `$HUD.cutscene(true)`.
+
+## Heavy monsters
+`footing` on an enemy is how much damage it takes before a launcher gets it off the ground (Candelabrute 5, Ironwool 9). `juggle_limit` and `float_time` are how long it can be kept up there.
+
+## Signs that light up
+**Wing Signs** on a level's root node: the words over each doorway. They get a yellow light and a tick once the flame at the same place in **Wing Flames** is lit.

@@ -1,0 +1,213 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://ds02ya4e36pi"
+path="res://.godot/imported/toys.glb-581173d5d856243bc534efa314cb48d4.scn"
+
+[deps]
+
+source_file="res://models/train/toys.glb"
+dest_files=["res://.godot/imported/toys.glb-581173d5d856243bc534efa314cb48d4.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"aqua": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/aqua.tres",
+"use_external/path": "res://models/train/materials/aqua.tres"
+},
+"aqua_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/aqua_ink.tres",
+"use_external/path": "res://models/train/materials/aqua_ink.tres"
+},
+"canvas_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/canvas_ink.tres",
+"use_external/path": "res://models/train/materials/canvas_ink.tres"
+},
+"curtgold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/curtgold.tres",
+"use_external/path": "res://models/train/materials/curtgold.tres"
+},
+"dustblue_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/dustblue_ink.tres",
+"use_external/path": "res://models/house/materials/dustblue_ink.tres"
+},
+"floorboards": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/floorboards.tres",
+"use_external/path": "res://models/house/materials/floorboards.tres"
+},
+"gold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold.tres",
+"use_external/path": "res://models/house/materials/gold.tres"
+},
+"gold_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold_ink.tres",
+"use_external/path": "res://models/house/materials/gold_ink.tres"
+},
+"inkpaint_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/inkpaint_ink.tres",
+"use_external/path": "res://models/house/materials/inkpaint_ink.tres"
+},
+"lampglow_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/lampglow_ink.tres",
+"use_external/path": "res://models/train/materials/lampglow_ink.tres"
+},
+"leaf_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/leaf_ink.tres",
+"use_external/path": "res://models/house/materials/leaf_ink.tres"
+},
+"moonpane": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/moonpane.tres",
+"use_external/path": "res://models/train/materials/moonpane.tres"
+},
+"palewood_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/palewood_ink.tres",
+"use_external/path": "res://models/house/materials/palewood_ink.tres"
+},
+"panerose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/panerose.tres",
+"use_external/path": "res://models/train/materials/panerose.tres"
+},
+"panewarm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/panewarm.tres",
+"use_external/path": "res://models/train/materials/panewarm.tres"
+},
+"rugcream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugcream.tres",
+"use_external/path": "res://models/house/materials/rugcream.tres"
+},
+"rugcream_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugcream_ink.tres",
+"use_external/path": "res://models/house/materials/rugcream_ink.tres"
+},
+"ruggold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold.tres",
+"use_external/path": "res://models/house/materials/ruggold.tres"
+},
+"ruggold_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold_ink.tres",
+"use_external/path": "res://models/house/materials/ruggold_ink.tres"
+},
+"rugwine_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/rugwine_ink.tres",
+"use_external/path": "res://models/house/materials/rugwine_ink.tres"
+},
+"signred": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/signred.tres",
+"use_external/path": "res://models/train/materials/signred.tres"
+},
+"signred_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/signred_ink.tres",
+"use_external/path": "res://models/train/materials/signred_ink.tres"
+},
+"starnight": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/starnight.tres",
+"use_external/path": "res://models/train/materials/starnight.tres"
+},
+"thread_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/thread_ink.tres",
+"use_external/path": "res://models/house/materials/thread_ink.tres"
+},
+"tread3": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/tread3.tres",
+"use_external/path": "res://models/train/materials/tread3.tres"
+},
+"tuftrose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/tuftrose.tres",
+"use_external/path": "res://models/train/materials/tuftrose.tres"
+},
+"velvet_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/velvet_ink.tres",
+"use_external/path": "res://models/house/materials/velvet_ink.tres"
+},
+"velvetblue": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/velvetblue.tres",
+"use_external/path": "res://models/house/materials/velvetblue.tres"
+},
+"velvetblue_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/velvetblue_ink.tres",
+"use_external/path": "res://models/house/materials/velvetblue_ink.tres"
+},
+"walltoy": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/walltoy.tres",
+"use_external/path": "res://models/train/materials/walltoy.tres"
+},
+"winepaint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/winepaint.tres",
+"use_external/path": "res://models/house/materials/winepaint.tres"
+},
+"winepaint_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/winepaint_ink.tres",
+"use_external/path": "res://models/house/materials/winepaint_ink.tres"
+}
+},
+"nodes": {
+"PATH:toys": {
+"mesh_instance/cast_shadow": 0
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

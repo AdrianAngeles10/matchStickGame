@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/house.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://models/house/textures/metal.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/house/textures/metal_n.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/detail = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/bump = 0.6
+shader_parameter/tone_power = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/shadow_a = Color(0.3725, 0.2667, 0.4706, 1)
+shader_parameter/base_a = Color(0.6588, 0.3922, 0.4863, 1)
+shader_parameter/light_a = Color(0.8588, 0.6431, 0.6039, 1)
+shader_parameter/shadow_b = Color(0.3725, 0.2667, 0.4706, 1)
+shader_parameter/base_b = Color(0.6588, 0.3922, 0.4863, 1)
+shader_parameter/light_b = Color(0.8588, 0.6431, 0.6039, 1)

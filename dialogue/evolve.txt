@@ -1,0 +1,24 @@
+# After the Foreman is beaten. The three of them, alone with what's left of him.
+# Lines starting with * are camera shots in scripts/evolve_scene.gd:
+#   wide, moth, drip, sponge, two, shell
+
+* wide
+moth: He's cold. The big one is cold.
+* sponge
+sponge hurt: But he WAS the fire. You can't put out the fire.
+* drip
+drip: Somebody did. I watched from behind the vats.
+drip: One match. About this tall.
+* sponge
+sponge: He hit me so hard I bounced. Twice.
+* moth
+moth: I flew at his head. I always fly at his head. Why do I do that?
+* drip
+drip: He'll be back. And we'll drip, and flap, and...
+drip: ...what is it you do?
+* sponge
+sponge: I soak.
+* shell
+drip attack: Look what the big one left us. Fire. Iron. A good thick shell.
+* moth
+moth attack: So let's stop being small.

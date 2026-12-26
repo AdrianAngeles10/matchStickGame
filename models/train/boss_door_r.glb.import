@@ -1,0 +1,83 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cqqogi64meca4"
+path="res://.godot/imported/boss_door_r.glb-c237975e6b8fef768f2c3841f6afc7b9.scn"
+
+[deps]
+
+source_file="res://models/train/boss_door_r.glb"
+dest_files=["res://.godot/imported/boss_door_r.glb-c237975e6b8fef768f2c3841f6afc7b9.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"brass_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/brass_ink.tres",
+"use_external/path": "res://models/house/materials/brass_ink.tres"
+},
+"embers_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/embers_ink.tres",
+"use_external/path": "res://models/train/materials/embers_ink.tres"
+},
+"gold_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/gold_ink.tres",
+"use_external/path": "res://models/house/materials/gold_ink.tres"
+},
+"inkiron_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron_ink.tres",
+"use_external/path": "res://models/works/materials/inkiron_ink.tres"
+},
+"plateink_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/plateink_ink.tres",
+"use_external/path": "res://models/works/materials/plateink_ink.tres"
+},
+"platewine_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/platewine_ink.tres",
+"use_external/path": "res://models/works/materials/platewine_ink.tres"
+},
+"steel_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/steel_ink.tres",
+"use_external/path": "res://models/house/materials/steel_ink.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

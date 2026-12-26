@@ -1,0 +1,83 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://boavf1u7f381o"
+path="res://.godot/imported/flat_short.glb-69950f08d221fc418feea38e9b47eb90.scn"
+
+[deps]
+
+source_file="res://models/train/flat_short.glb"
+dest_files=["res://.godot/imported/flat_short.glb-69950f08d221fc418feea38e9b47eb90.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"boardtan": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/boardtan.tres",
+"use_external/path": "res://models/train/materials/boardtan.tres"
+},
+"brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/brass.tres",
+"use_external/path": "res://models/house/materials/brass.tres"
+},
+"coachrust": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/coachrust.tres",
+"use_external/path": "res://models/train/materials/coachrust.tres"
+},
+"inkiron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron.tres",
+"use_external/path": "res://models/works/materials/inkiron.tres"
+},
+"inkiron_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron_ink.tres",
+"use_external/path": "res://models/works/materials/inkiron_ink.tres"
+},
+"lampglow_ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/train/materials/lampglow_ink.tres",
+"use_external/path": "res://models/train/materials/lampglow_ink.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/steel.tres",
+"use_external/path": "res://models/house/materials/steel.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

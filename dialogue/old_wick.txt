@@ -1,0 +1,10 @@
+# Test conversation. One line each:   who expression: what they say
+# Who: see scripts/ui/cast.gd.  Expressions: normal, blink, hurt, attack.
+
+matchstick attack: You're dripping on my floor.
+wick: It was my floor first, little splinter.
+wick blink: I've been melting here since before you were a tree.
+matchstick: The others attacked me. You didn't.
+wick: They went out. That's what happens to a candle in the dark. It gets hungry.
+wick hurt: Mind the sponge. One hug and you're just a stick.
+matchstick attack: Then I'll keep moving.

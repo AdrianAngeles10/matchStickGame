@@ -1,0 +1,4 @@
+# The map on the wall of the safe room in level 3.
+matchstick: This line runs all the way to the city.
+matchstick: Good. That's where I'm going.
+matchstick attack: So I'll take the engine. And one car, tops. The rest can stay out here.

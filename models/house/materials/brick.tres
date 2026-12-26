@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/house.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://models/house/textures/brick.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/house/textures/brick_n.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/detail = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/bump = 1.0
+shader_parameter/tone_power = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/shadow_a = Color(0.5412, 0.3529, 0.5333, 1)
+shader_parameter/base_a = Color(0.7529, 0.4392, 0.4235, 1)
+shader_parameter/light_a = Color(0.9176, 0.6353, 0.5137, 1)
+shader_parameter/shadow_b = Color(0.5412, 0.3529, 0.5333, 1)
+shader_parameter/base_b = Color(0.7529, 0.4392, 0.4235, 1)
+shader_parameter/light_b = Color(0.9176, 0.6353, 0.5137, 1)

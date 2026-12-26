@@ -1,0 +1,2 @@
+matchstick: A box of matches. Forty of us, all grinning.
+matchstick blink: One of the faces is scratched out.

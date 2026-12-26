@@ -1,0 +1,36 @@
+# The scene between level 1 and level 2.
+# Lines starting with * are cues for scripts/smoke_break.gd:
+#   wide, him, stub, both    where the camera is
+#   drag, exhale, lookup     what he does while the next line is said
+
+* wide
+stub: You got the bird, then.
+* him
+matchstick: It's done. The house is lit.
+* stub
+stub: So why are you down here in the dark?
+* drag
+* him
+matchstick blink: ...
+* exhale
+matchstick: That wing. It wasn't feathers.
+matchstick: Scissor steel. Fresh rivets. And a stamp on it.
+* stub
+stub: What stamp?
+* him
+matchstick attack: The Match Works.
+* both
+stub blink: ...
+stub: That's where they cut us. You and me. Same box.
+* drag
+stub hurt: I went back once. Walked out with a burnt head.
+stub: I was the lucky one.
+* him
+* exhale
+matchstick: Somebody down there is building things that put out fires.
+* lookup
+matchstick attack: So I'm going to go and be one.
+* both
+stub: Those things will kill you, you know.
+* him
+matchstick: I'm a match.

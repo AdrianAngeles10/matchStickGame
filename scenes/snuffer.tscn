@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/snuffer.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/snuffer.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 1.4
+height = 5.0
+
+[node name="Snuffer" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1")
+max_hp = 300
+body_radius = 1.9
+respawn_time = 0.0
+model_height = 6.5
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("Shape")

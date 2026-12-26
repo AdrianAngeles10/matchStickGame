@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/house.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://models/house/textures/grit.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/house/textures/grit_n.png" id="3"]
+[ext_resource type="Material" path="res://models/house/materials/_ink.tres" id="4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+next_pass = ExtResource("4")
+shader_parameter/detail = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/bump = 1.0
+shader_parameter/tone_power = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/shadow_a = Color(0.3608, 0.1216, 0.2980, 1)
+shader_parameter/base_a = Color(0.6902, 0.2275, 0.2667, 1)
+shader_parameter/light_a = Color(0.8863, 0.4392, 0.3529, 1)
+shader_parameter/shadow_b = Color(0.2902, 0.1020, 0.2667, 1)
+shader_parameter/base_b = Color(0.5412, 0.1725, 0.2745, 1)
+shader_parameter/light_b = Color(0.7529, 0.3294, 0.3137, 1)

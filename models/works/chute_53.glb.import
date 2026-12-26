@@ -1,0 +1,88 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cd4dc38arnmyu"
+path="res://.godot/imported/chute_53.glb-25c8312d4adb89deaf8e6b0c44b03ee7.scn"
+
+[deps]
+
+source_file="res://models/works/chute_53.glb"
+dest_files=["res://.godot/imported/chute_53.glb-25c8312d4adb89deaf8e6b0c44b03ee7.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"copper": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/copper.tres",
+"use_external/path": "res://models/house/materials/copper.tres"
+},
+"hazard": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/hazard.tres",
+"use_external/path": "res://models/works/materials/hazard.tres"
+},
+"inkiron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/inkiron.tres",
+"use_external/path": "res://models/works/materials/inkiron.tres"
+},
+"platebrass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/platebrass.tres",
+"use_external/path": "res://models/works/materials/platebrass.tres"
+},
+"plateink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/plateink.tres",
+"use_external/path": "res://models/works/materials/plateink.tres"
+},
+"ruggold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/house/materials/ruggold.tres",
+"use_external/path": "res://models/house/materials/ruggold.tres"
+},
+"winemetal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://models/works/materials/winemetal.tres",
+"use_external/path": "res://models/works/materials/winemetal.tres"
+}
+},
+"nodes": {
+"PATH:chute_53": {
+"mesh_instance/cast_shadow": 0
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
