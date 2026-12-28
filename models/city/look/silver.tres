@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_gold.gdshader" id="1_bxbld"]
+[ext_resource type="Texture2D" path="res://models/city/people.png" id="2_pllk8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bxbld")
+shader_parameter/awake = 0.5
+shader_parameter/people = ExtResource("2_pllk8")
+shader_parameter/hub = Vector2(-24.499985, -43.000015)
+shader_parameter/night = Color(0.047058824, 0.10980392, 0.1882353, 1)
+shader_parameter/dusk = Color(0.08627451, 0.14117648, 0.24313726, 1)
+shader_parameter/metal = Color(0.56078434, 0.8156863, 0.76862746, 1)
+shader_parameter/other = Color(0.9098039, 0.627451, 0.2901961, 1)

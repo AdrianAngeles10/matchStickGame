@@ -35,7 +35,7 @@ func _ready() -> void:
 		g.sync_to_physics = false
 		g.add_to_group("no_climb")
 		add_child(g)
-		Block.build(g, Vector3(wide, gate_tall, 1.0), Color("7a4a3a"))
+		Block.build(g, Vector3(wide - 0.03, gate_tall, 1.0), Color("7a4a3a"))
 		_gates.append(g)
 	_water = Water.new()
 	_water.size = Vector3(wide, 3.0, long)

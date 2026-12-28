@@ -17,9 +17,11 @@ static func wake(l: Level) -> void:
 	hud.cutscene(true)
 	FX.shake(0.5)
 	Sfx.play("ignite", 4.0, 0.6)
-	# From the square, up at the lamp.
-	cam.film(t * Vector3(-14, 5, 66), t * Vector3(0, 52, 0), 62.0)
-	cam.film(t * Vector3(-11, 6, 62), top, 54.0, 1.6)
+	if l.has_node("Look"):
+		(l.get_node("Look") as CityLook).wake()
+	# From over the lanterns on the square, up at the lamp.
+	cam.film(t * Vector3(-18, 17.5, 62), t * Vector3(0, 50, 0), 62.0)
+	cam.film(t * Vector3(-13, 19.5, 55), top, 54.0, 1.6)
 	await l._pause(1.5)
 	# From behind the lamp, out over the roofs.
 	cam.film(t * Vector3(-10, 79, -46), t * Vector3(6, 40, 150), 64.0)

@@ -1,7 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc / P / Start. Everything in it works with the mouse, the keyboard or a
-## controller. The main menu opens the same thing with only the settings in it:
+## Esc / P / Start. A giant matchbox (MatchBox): the options are matches in its
+## drawer, the pages are printed on the front. Everything in it works with the
+## mouse, the keyboard or a controller. The main menu opens the same thing with
+## only the settings in it:
 ##   PauseMenu.settings_only(parent, on_close)
 
 const TABS := ["Graphics", "Sound", "Camera", "Buttons", "Controller"]
@@ -18,7 +20,7 @@ var _only_settings := false
 var _on_close: Callable
 
 var _root: Control
-var _blur: ColorRect
+var _box: MatchBox
 var _mid: Control
 var _menu: MenuList
 var _right: Control
@@ -35,6 +37,8 @@ var _page := ""
 var _inside := false
 var _prompts: Control
 var _hero: Portrait
+## What's printed on the box while you're not reading anything.
+var _print: Control
 
 var _held := Vector2i.ZERO
 var _wait := 0.0
@@ -49,6 +53,8 @@ var _listen_left := 0.0
 var _listen_box: Control
 var _listen_text: Label
 var _leaving := false
+## What to do once it's closed.
+var _after := Callable()
 
 static func settings_only(parent: Node, on_close: Callable) -> PauseMenu:
 	var m := PauseMenu.new()
@@ -72,20 +78,9 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	_blur = ColorRect.new()
-	_blur.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/pause_blur.gdshader")
-	_blur.material = m
-	_root.add_child(_blur)
-	_mid = Control.new()
-	_mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_root.add_child(_mid)
-
-	var title := UIStyle.patch(_mid, Rect2(-745, -418, 380, 100), 51, true)
-	var t := UIStyle.label(title, "Settings" if _only_settings else "Paused", 60, Vector2.ZERO, UIStyle.GOLD)
-	_center(t, title.size)
+	_box = MatchBox.new()
+	_box.gone.connect(_on_gone)
+	_mid = _box.inside
 	if not _only_settings:
 		var in_level := get_parent() is Level
 		var rows: Array[Dictionary] = [
@@ -99,22 +94,37 @@ func _build() -> void:
 		]
 		if in_level and TestTools.usable():
 			rows.insert(3, {"id": "jump", "text": "Jump to"})
-		var cloth := UIStyle.patch(_mid, Rect2(-745, -300, 380, 52 + 64 * rows.size()), 52)
-		cloth.fill = Color("261839")
-		_menu = MenuList.new()
-		_menu.position = Vector2(24, 26)
-		_menu.size = Vector2(332, 64 * rows.size())
-		_menu.row_height = 64.0
-		_menu.font_size = 42
-		cloth.add_child(_menu)
+		_box.options = rows.size()
+		var words := MatchList.new()
+		words.box = _box
+		_menu = words
+		var where := _box.rows_at()
+		_menu.position = where.position
+		_menu.size = Vector2(where.size.x, where.size.y * rows.size())
+		_menu.row_height = where.size.y
+		_menu.font_size = 46
+		_mid.add_child(_menu)
 		_menu.rows = rows
 		_menu.moved.connect(func(_id: String) -> void: _peek())
 		_menu.chosen.connect(_on_menu)
 		_menu.touched.connect(func() -> void: _go_in(false))
 
+	# The front of the box: the print, the light on it, and the page on top.
+	var face := BoxFace.new()
+	face.shape_seed = 51
+	face.position = MatchBox.FACE.position
+	face.size = MatchBox.FACE.size
+	face.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mid.add_child(face)
+	if not _only_settings:
+		_build_print(face)
+	var sheet := _box.light_sheet()
+	sheet.size = face.size
+	face.add_child(sheet)
 	_right = Control.new()
-	_right.position = Vector2(-325, -418)
+	_right.position = MatchBox.FACE.position + Vector2(5, 4)
 	_right.size = Vector2(1070, 752)
+	_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mid.add_child(_right)
 	_build_settings()
 	if not _only_settings:
@@ -122,12 +132,13 @@ func _build() -> void:
 			_build_jump()
 		_build_moves()
 		_build_status()
+		_build_hero()
+	_root.add_child(_box)
 	_prompts = Control.new()
-	_prompts.position = Vector2(-745, 352)
-	_prompts.size = Vector2(1490, 54)
+	_prompts.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_prompts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompts.draw.connect(_draw_prompts)
-	_mid.add_child(_prompts)
+	_root.add_child(_prompts)
 	_build_ask()
 	_build_listen()
 	if Settings.it:
@@ -157,31 +168,39 @@ func _open_page(id: String) -> void:
 	_page = id
 	for k in _pages:
 		_pages[k].visible = k == id
+	if _print:
+		_print.visible = id == "status"
+	# Stamped on: comes down on the cardboard, and the box feels it.
 	var c: Control = _pages[id]
+	if not visible:
+		return
+	c.pivot_offset = c.size * 0.5
+	c.scale = Vector2.ONE * 1.07
 	c.modulate.a = 0.0
-	c.position.x = 26.0
 	var tw := c.create_tween().set_parallel().set_ignore_time_scale(true)
-	tw.tween_property(c, "modulate:a", 1.0, 0.12)
-	tw.tween_property(c, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "modulate:a", 1.0, 0.07)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(_box.bump.bind(1.0))
 
 ## The right side shows what the row at the left is about.
 func _peek() -> void:
 	_open_page({"moves": "moves", "settings": "settings", "jump": "jump"}.get(_menu.row().id, "status"))
+	if _hero:
+		# He'd rather you stayed.
+		_hero.face = ToonLook.Face.HURT if _menu.row().id in ["menu", "quit"] else ToonLook.Face.NORMAL
 	_prompts.queue_redraw()
 
 # --- Jump to (for testing) ---------------------------------------------------
 
-const JUMP_TALL := 594.0
+const JUMP_TALL := 643.5
 const JUMP_ROW := 49.5
 
 func _build_jump() -> void:
 	var page := _new_page("jump")
-	var cloth := UIStyle.patch(page, Rect2(0, 0, 720, 752), 57)
-	cloth.fill = Color("261839")
-	var help := UIStyle.label(page, "Going back starts that place afresh. While playing:\nN next, B back, H no damage. In a cutscene N skips it.", 26, Vector2(48, 660), Color("d9c39a"))
+	var help := UIStyle.label(page, "Going back starts\nthat place afresh.\n\nWhile playing:\nN   next place\nB   back one\nH   no damage\n\nIn a cutscene\nN skips it.", 30, Vector2(776, 70), Color("d9c39a"))
 	help.name = "Help"
 	var hole := Control.new()
-	hole.position = Vector2(26, 40)
+	hole.position = Vector2(44, 62)
 	hole.size = Vector2(668, JUMP_TALL)
 	hole.clip_contents = true
 	page.add_child(hole)
@@ -213,8 +232,13 @@ func _fill_jump() -> void:
 	_jump_scroll(_jump.at * JUMP_ROW - JUMP_TALL * 0.4)
 
 func _jump_scroll(top: float) -> void:
-	_jump_top = clampf(top, 0.0, maxf(_jump.size.y - JUMP_TALL, 0.0))
+	# Whole rows only.
+	var first := clampi(roundi(top / JUMP_ROW), 0, maxi(_jump.rows.size() - roundi(JUMP_TALL / JUMP_ROW), 0))
+	_jump_top = first * JUMP_ROW
 	_jump.position.y = -_jump_top
+	_jump.from = first
+	_jump.to = first + roundi(JUMP_TALL / JUMP_ROW) - 1
+	_jump.queue_redraw()
 
 ## Keeps the picked row in sight.
 func _jump_follow() -> void:
@@ -238,89 +262,105 @@ func _side_list() -> MenuList:
 
 # --- Where you are -----------------------------------------------------------
 
+## The picture on the box: rays, and him in front of them.
+func _build_print(face: BoxFace) -> void:
+	_print = Control.new()
+	_print.position = Vector2(30, 30)
+	_print.size = face.size - Vector2(60, 60)
+	_print.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(_print)
+	var rays := Control.new()
+	rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rays.draw.connect(func() -> void:
+		var mid := Vector2(728, 430)
+		# Cut off at the edge by hand: the box hangs crooked, and Godot only clips straight.
+		var frame := BoxFace.notched(Rect2(Vector2.ZERO, _print.size), 26.0)
+		frame.remove_at(frame.size() - 1)
+		for i in 14:
+			var a := TAU * i / 14.0 + 0.10
+			var ray := PackedVector2Array([mid, mid + Vector2.from_angle(a) * 1300.0, mid + Vector2.from_angle(a + 0.225) * 1300.0])
+			for cut in Geometry2D.intersect_polygons(ray, frame):
+				rays.draw_colored_polygon(cut, Color("3f1c45"))
+		rays.draw_circle(mid, 292.0, Color("d18a34"))
+		rays.draw_circle(mid, 282.0, Color("4d1838"))
+		rays.draw_circle(mid, 262.0, Color("7d1a3c")))
+	_print.add_child(rays)
+
 func _build_status() -> void:
 	var page := _new_page("status")
-	var cloth := UIStyle.patch(page, Rect2(0, 0, 470, 300), 54)
-	cloth.fill = Color("261839")
-	cloth.name = "Card"
-	var name_ := UIStyle.label(cloth, "", 50, Vector2(40, 32), UIStyle.GOLD)
-	name_.name = "Name"
-	var time := UIStyle.label(cloth, "", 34, Vector2(40, 106))
-	time.name = "Time"
-	var gold := UIStyle.label(cloth, "", 34, Vector2(40, 156))
-	gold.name = "Gold"
+	var big := UIStyle.label(page, "Paused", 148, Vector2(58, 52), UIStyle.GOLD, UIStyle.BRUSH, 22)
+	big.rotation = -0.05
+	big.position.y += 24.0
+	for q in [["Name", 58, 272.0], ["Time", 38, 350.0], ["Gold", 38, 400.0]]:
+		var l := UIStyle.label(page, "", q[1], Vector2(66, q[2]), UIStyle.BONE, UIStyle.BRUSH, 12)
+		l.name = q[0]
 	var row := Control.new()
 	row.name = "Row"
-	row.position = Vector2(36, 224)
-	cloth.add_child(row)
+	row.position = Vector2(62, 478)
+	page.add_child(row)
+	UIStyle.label(page, "Keep dry. Keep away from sponges.", 28, Vector2(66, 662), Color("d9a05c"), UIStyle.BRUSH, 10)
 
 func _fill_status() -> void:
-	var card: Control = _pages.status.get_node("Card")
+	var page: Control = _pages.status
 	var l := get_parent() as Level
-	card.get_node("Name").text = l.title if l else "Test arena"
-	card.get_node("Time").text = "Time  %d:%02d" % [int(l.seconds) / 60, int(l.seconds) % 60] if l else "Try things out here"
-	var row := card.get_node("Row")
+	page.get_node("Name").text = l.title if l else "Test arena"
+	page.get_node("Time").text = "Time  %d:%02d" % [int(l.seconds) / 60, int(l.seconds) % 60] if l else "Try things out here"
+	var row := page.get_node("Row")
 	for c in row.get_children():
 		c.queue_free()
-	card.get_node("Gold").text = "Golden matches  %d of %d" % [l.found, l.hidden] if l and l.hidden > 0 else ""
-	card.size.y = 326.0 if l and l.hidden > 0 else 176.0
+	page.get_node("Gold").text = "Golden matches  %d of %d" % [l.found, l.hidden] if l and l.hidden > 0 else ""
 	if l:
 		for i in l.hidden:
-			var gap := minf(44.0, 392.0 / l.hidden)
-			UIStyle.picture(row, load("res://ui/match_lit.svg" if i < l.found else "res://ui/match_unlit.svg"), Rect2(i * gap, -14, 34, 94))
-	# Him, waiting. Made the first time you pause, not while a level loads.
-	if _hero == null and DisplayServer.get_name() != "headless":
-		_hero = Portrait.new()
-		_pages.status.add_child(_hero)
-		_pages.status.move_child(_hero, 0)
-		_hero.setup("matchstick", false)
-		_hero.position = Vector2(300, -14)
-		_hero.size = Vector2(900, 900)
+			var gap := minf(48.0, 372.0 / l.hidden)
+			UIStyle.picture(row, load("res://ui/match_lit.svg" if i < l.found else "res://ui/match_unlit.svg"), Rect2(i * gap, 0, 38, 104))
+
+## Him, on the box. Built with the menu, so the first pause doesn't stutter.
+func _build_hero() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_hero = Portrait.new()
+	_pages.status.add_child(_hero)
+	_pages.status.move_child(_hero, 0)
+	_hero.setup("matchstick", false)
+	_hero.process_mode = Node.PROCESS_MODE_DISABLED
+	_hero.position = Vector2(306, -96)
+	_hero.size = Vector2(840, 840)
 
 # --- Moves -------------------------------------------------------------------
 
 func _build_moves() -> void:
 	var page := _new_page("moves")
-	for i in 3:
-		var c := UIStyle.patch(page, Rect2([0, 354, 698][i], 0, [340, 330, 372][i], 620), 55 + i)
-		c.fill = Color("261839")
-	UIStyle.label(page, "Rising hook and Uppercut\nthrow enemies up. Hit them\nagain before they land.", 28, Vector2(34, 452))
-	var tip := UIStyle.label(page, "On a launched enemy,\nfinish with a heavy\nfor Meteor.", 28, Vector2(354 + 34, 452))
-	UIStyle.label(page, "Dash through an attack at the\nlast moment: time slows down.", 28, Vector2(698 + 34, 452))
-	var ink := Control.new()
-	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ink.draw.connect(func() -> void:
+	UIStyle.label(page, "Rising hook and Uppercut\nthrow enemies up. Hit them\nagain before they land.", 28, Vector2(66, 560), Color("d9c39a"))
+	var tip := UIStyle.label(page, "On a launched enemy,\nfinish with a heavy\nfor Meteor.", 28, Vector2(396, 560), Color("d9c39a"))
+	UIStyle.label(page, "Dash through an attack\nat the last moment:\ntime slows down.", 28, Vector2(718, 560), Color("d9c39a"))
+	page.draw.connect(func() -> void:
 		var brush: Font = load(UIStyle.BRUSH)
+		var pad := Settings.it != null and Settings.it.gamepad
 		var col := 0
 		for q in [["On the ground", GROUND], ["In the air", AIR], ["On a launched enemy", LAUNCHED]]:
-			var x: float = [34.0, 388.0, 732.0][col]
-			ink.draw_string(brush, Vector2(x, 66), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UIStyle.GOLD)
-			var y := 92.0
+			var x: float = [66.0, 396.0, 718.0][col]
+			if col > 0:
+				page.draw_line(Vector2(x - 26, 70), Vector2(x - 27, 672), Color("7d1a3c"), 3.0, true)
+			page.draw_string(brush, Vector2(x, 100), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.GOLD)
+			var y := 128.0
 			for entry in q[1]:
 				var cx := x
 				for letter: String in entry[0]:
-					var e := Settings.event_of("attack" if letter == "L" else "heavy", Settings.it != null and Settings.it.gamepad)
-					cx += KeyCap.paint(ink, e, Vector2(cx, y + 3.0), 31.0) + 4.0
-				ink.draw_string(brush, Vector2(x + (146 if col == 2 else 114), y + 28), entry[1], HORIZONTAL_ALIGNMENT_LEFT, 182, 29, UIStyle.BONE)
-				y += 55.0
+					var e := Settings.event_of("attack" if letter == "L" else "heavy", pad)
+					cx += KeyCap.paint(page, e, Vector2(cx, y + 3.0), 34.0) + 4.0
+				page.draw_string(brush, Vector2(x + (150 if col == 2 else 122), y + 31), entry[1], HORIZONTAL_ALIGNMENT_LEFT, 182, 31, UIStyle.BONE)
+				y += 66.0 if col != 1 else 58.0
 			col += 1
 		# The gun, once he has it.
 		var p := get_tree().get_first_node_in_group("player") as Player
-		tip.position.y = 490.0 if p and p.gun.have else 452.0
 		if p and p.gun.have:
-			ink.draw_string(brush, Vector2(388, 296), "The grapple", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UIStyle.GOLD)
-			var at := 312.0
+			page.draw_string(brush, Vector2(396, 354), "The grapple", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.GOLD)
+			var at := 372.0
 			for q in [["attack", "Hold: swing, pull"], ["heavy", "Fly to it"], ["swap_weapon", "Change weapon"], ["shoot", "Grapple right away"]]:
-				var e := Settings.event_of(q[0], Settings.it != null and Settings.it.gamepad)
-				var w := KeyCap.paint(ink, e, Vector2(388, at + 2.0), 31.0)
-				ink.draw_string(brush, Vector2(388 + maxf(w, 40.0) + 14.0, at + 27), q[1], HORIZONTAL_ALIGNMENT_LEFT, 230, 29, UIStyle.BONE)
-				at += 42.0)
-	page.add_child(ink)
-	_pages.moves = ink
-	# Page and ink come and go together.
-	ink.visibility_changed.connect(func() -> void: page.visible = ink.visible)
-	page.remove_child(ink)
-	_right.add_child(ink)
+				var w := KeyCap.paint(page, Settings.event_of(q[0], pad), Vector2(396, at + 2.0), 33.0)
+				page.draw_string(brush, Vector2(396 + maxf(w, 40.0) + 12.0, at + 29), q[1], HORIZONTAL_ALIGNMENT_LEFT, 234, 29, UIStyle.BONE)
+				at += 44.0)
+	tip.name = "Tip"
 
 # --- Settings ----------------------------------------------------------------
 
@@ -376,24 +416,22 @@ func _tab_rows(i: int) -> Array[Dictionary]:
 
 func _build_settings() -> void:
 	var page := _new_page("settings")
-	var cloth := UIStyle.patch(page, Rect2(0, 0, 1070, 752), 53)
-	cloth.fill = Color("261839")
 	_tab_bar = Control.new()
-	_tab_bar.position = Vector2(30, 24)
-	_tab_bar.size = Vector2(1010, 56)
+	_tab_bar.position = Vector2(50, 36)
+	_tab_bar.size = Vector2(970, 56)
 	_tab_bar.draw.connect(_draw_tabs)
 	_tab_bar.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_go_in(true)
-			_set_tab(clampi(int((e.position.x - 60.0) / 178.0), 0, TABS.size() - 1)))
+			_set_tab(clampi(int((e.position.x - 60.0) / 170.0), 0, TABS.size() - 1)))
 	page.add_child(_tab_bar)
 	_list = MenuList.new()
-	_list.position = Vector2(44, 98)
+	_list.position = Vector2(44, 104)
 	_list.touched.connect(func() -> void: _go_in(true))
 	_list.moved.connect(func(_id: String) -> void: _say_note())
 	_list.chosen.connect(_on_setting)
 	page.add_child(_list)
-	_note = UIStyle.label(page, "", 28, Vector2(66, 692), Color("d9c39a"))
+	_note = UIStyle.label(page, "", 28, Vector2(70, 684), Color("d9c39a"))
 	_note.size = Vector2(940, 40)
 	_set_tab(0, true)
 	_list.active = false
@@ -434,14 +472,14 @@ func _draw_tabs() -> void:
 	var pad := Settings.it != null and Settings.it.gamepad
 	var caps := [_pad(JOY_BUTTON_LEFT_SHOULDER), _pad(JOY_BUTTON_RIGHT_SHOULDER)] if pad else [_key(KEY_Q), _key(KEY_E)]
 	KeyCap.paint(_tab_bar, caps[0], Vector2(0, 8), 38.0, _inside)
-	KeyCap.paint(_tab_bar, caps[1], Vector2(1010.0 - KeyCap.width(caps[1], 38.0), 8), 38.0, _inside)
+	KeyCap.paint(_tab_bar, caps[1], Vector2(970.0 - KeyCap.width(caps[1], 38.0), 8), 38.0, _inside)
 	for i in TABS.size():
-		var x := 60.0 + i * 178.0
+		var x := 60.0 + i * 170.0
 		var on := i == _tab
-		_tab_bar.draw_string(brush, Vector2(x, 38), TABS[i], HORIZONTAL_ALIGNMENT_CENTER, 178.0, 36, UIStyle.GOLD if on else Color(UIStyle.BONE, 0.6))
+		_tab_bar.draw_string(brush, Vector2(x, 38), TABS[i], HORIZONTAL_ALIGNMENT_CENTER, 170.0, 36, UIStyle.GOLD if on else Color(UIStyle.BONE, 0.6))
 		if on:
 			var w := brush.get_string_size(TABS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
-			var a := Vector2(x + 89.0 - w * 0.5, 50)
+			var a := Vector2(x + 85.0 - w * 0.5, 50)
 			_tab_bar.draw_line(a, a + Vector2(w, -1), Color("c8362f"), 5.0, true)
 
 static func _pad(n: int) -> InputEventJoypadButton:
@@ -489,12 +527,20 @@ func _draw_prompts() -> void:
 	else:
 		said.append([[ok], "Select"])
 		said.append([[_pad(JOY_BUTTON_B) if pad else _key(KEY_ESCAPE)], "Resume"])
-	var x := 6.0
+	# At the bottom right, away from the loose matches.
+	var wide := -32.0
 	for q in said:
 		for e in q[0]:
-			x += KeyCap.paint(_prompts, e, Vector2(x, 6), 40.0) + 6.0
+			wide += KeyCap.width(e, 40.0) + 6.0
+		wide += 44.0 + brush.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var x := 745.0 - wide
+	var top := _root.size.y * 0.5 - 66.0
+	for q in said:
+		for e in q[0]:
+			x += KeyCap.paint(_prompts, e, Vector2(x, top + 6.0), 40.0) + 6.0
 		x += 6.0
-		_prompts.draw_string(brush, Vector2(x, 37), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.BONE)
+		_prompts.draw_string_outline(brush, Vector2(x, top + 37.0), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 10, UIStyle.INK)
+		_prompts.draw_string(brush, Vector2(x, top + 37.0), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.BONE)
 		x += brush.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 38.0
 
 # --- "Are you sure?" ---------------------------------------------------------
@@ -508,13 +554,34 @@ func _veil() -> Control:
 	_root.add_child(v)
 	return v
 
+## A small card in the same print as the box.
+func _card(parent: Control, rect: Rect2, shape_seed: int) -> BoxFace:
+	var c := BoxFace.new()
+	c.shape_seed = shape_seed
+	c.plain = true
+	c.fill = Color("4a1f45")
+	c.low = Color("6d1a3a")
+	c.position = rect.position
+	c.size = rect.size
+	c.pivot_offset = rect.size * 0.5
+	parent.add_child(c)
+	return c
+
+## Slaps a card down.
+func _drop_card(c: Control) -> void:
+	c.scale = Vector2.ONE * 1.35
+	c.rotation = 0.14
+	var tw := c.create_tween().set_parallel().set_ignore_time_scale(true)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(c, "rotation", -0.015, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_callback(_box.bump.bind(1.6))
+
 func _build_ask() -> void:
 	_ask = _veil()
 	var mid := Control.new()
 	mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_ask.add_child(mid)
-	var cloth := UIStyle.patch(mid, Rect2(-320, -170, 640, 330), 58, true)
-	cloth.fill = Color("35234d")
+	var cloth := _card(mid, Rect2(-320, -170, 640, 330), 58)
 	for q in [["Big", 52, 30.0, UIStyle.GOLD], ["Small", 30, 100.0, UIStyle.BONE]]:
 		var l := UIStyle.label(cloth, "", q[1], Vector2(0, q[2]), q[3])
 		l.name = q[0]
@@ -541,6 +608,7 @@ func _ask_first(big: String, small: String, yes: String, what: Callable) -> void
 	_ask_list.rows = rows
 	_ask_do = what
 	_ask.visible = true
+	_drop_card(cloth)
 	Sfx.play("page", -4.0, 0.8)
 
 # --- Changing a button -------------------------------------------------------
@@ -550,8 +618,7 @@ func _build_listen() -> void:
 	var mid := Control.new()
 	mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_listen_box.add_child(mid)
-	var cloth := UIStyle.patch(mid, Rect2(-340, -120, 680, 230), 59, true)
-	cloth.fill = Color("35234d")
+	var cloth := _card(mid, Rect2(-340, -120, 680, 230), 59)
 	_listen_text = UIStyle.label(cloth, "", 46, Vector2(0, 40), UIStyle.GOLD)
 	_listen_text.size.x = 680
 	_listen_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -572,6 +639,7 @@ func _start_listening(action: String, pad: bool) -> void:
 	_listen_left = LISTEN
 	_listen_text.text = "Press a %s for %s" % ["controller button" if pad else "key or mouse button", called]
 	_listen_box.visible = true
+	_drop_card(_listen_text.get_parent())
 
 func _stop_listening(said := "") -> void:
 	_listen = {}
@@ -643,6 +711,7 @@ func _go_in(on: bool) -> void:
 	if on == _inside:
 		return
 	_inside = on
+	_box.come_near(on)
 	_list.active = on and _page != "jump"
 	if _jump:
 		_jump.active = on and _page == "jump"
@@ -793,11 +862,12 @@ func set_open(open: bool) -> void:
 func _show(open: bool) -> void:
 	visible = open
 	_leaving = false
+	if _hero:
+		_hero.process_mode = Node.PROCESS_MODE_INHERIT if open else Node.PROCESS_MODE_DISABLED
 	if not _only_settings:
 		get_tree().paused = open
 		get_tree().call_group("hud", "hide" if open else "show")
 		Sfx.hush(open)
-	Sfx.play("page", -6.0)
 	if not open:
 		_ask.visible = false
 		_listen = {}
@@ -815,23 +885,18 @@ func _show(open: bool) -> void:
 		if _jump:
 			_fill_jump()
 		_open_page("status")
+		if _hero:
+			_hero.face = ToonLook.Face.NORMAL
+	_box.enter()
 	_inside = true
 	_go_in(false)
 	if _only_settings:
 		_inside = true
 		_list.active = true
+		_box.come_near(true)
 		_say_note()
-	# In from the left, out of focus.
-	var mat := _blur.material as ShaderMaterial
-	var tw := create_tween().set_parallel().set_ignore_time_scale(true)
-	tw.tween_method(func(k: float) -> void: mat.set_shader_parameter("amount", k), 0.0, 1.0, 0.18)
-	_mid.modulate.a = 0.0
-	_mid.position.x = _mid.position.x
-	tw.tween_property(_mid, "modulate:a", 1.0, 0.13)
-	if _menu:
-		var cloth: Control = _menu.get_parent()
-		cloth.position.x = -800.0
-		tw.tween_property(cloth, "position:x", -745.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_prompts.modulate.a = 0.0
+	create_tween().set_ignore_time_scale(true).tween_property(_prompts, "modulate:a", 1.0, 0.2).set_delay(0.35)
 
 ## Closes, but gives the game back only after the button that closed it is old
 ## news: or Space on "Resume" would also make him jump.
@@ -839,11 +904,12 @@ func _leave(after := Callable()) -> void:
 	if _leaving:
 		return
 	_leaving = true
-	var tw := create_tween().set_parallel().set_ignore_time_scale(true)
-	tw.tween_property(_mid, "modulate:a", 0.0, 0.09)
-	var mat := _blur.material as ShaderMaterial
-	tw.tween_method(func(k: float) -> void: mat.set_shader_parameter("amount", k), 1.0, 0.0, 0.1)
-	await tw.finished
+	_after = after
+	_prompts.modulate.a = 0.0
+	_box.leave()
+
+## The box is off the screen.
+func _on_gone() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -854,5 +920,5 @@ func _leave(after := Callable()) -> void:
 		if _on_close.is_valid():
 			_on_close.call()
 		queue_free()
-	elif after.is_valid():
-		after.call()
+	elif _after.is_valid():
+		_after.call()

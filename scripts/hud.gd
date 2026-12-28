@@ -36,6 +36,7 @@ var _bars: Control
 var _prompt: Control
 var _toast: Label
 var _toast_left := 0.0
+var _got: ItemPop
 var _boss: EnemyBase
 var _boss_box: Control
 var _boss_line: Control
@@ -101,6 +102,13 @@ func _input(event: InputEvent) -> void:
 func toast(words: String, seconds := 1.6) -> void:
 	_toast.text = Settings.words(words)
 	_toast_left = seconds
+
+## He's got something: just its picture, at the top. Shows in cutscenes, too.
+func got(picture: String, count := "", seconds := 1.7) -> void:
+	if is_instance_valid(_got):
+		_got.queue_free()
+	_toast_left = 0.0
+	_got = ItemPop.show_on(self, picture, count, seconds)
 
 # --- Boss --------------------------------------------------------------------
 
@@ -504,6 +512,8 @@ func _process(delta: float) -> void:
 	_combo.modulate.a = clampf(_combo_left * 3.5, 0.0, 1.0)
 	_toast_left = maxf(_toast_left - delta, 0.0)
 	_toast.modulate.a = clampf(_toast_left * 3.0, 0.0, 1.0)
+	# Words make room for a picture.
+	_toast.offset_top = 236.0 if is_instance_valid(_got) else 70.0
 	var talker := NPC.nearest_talker(_player)
 	var thing: Node3D = Usable.nearest(_player) if talker == null else null
 	_prompt.visible = (talker != null or thing != null) and not Dialogue.active and not _player.held
@@ -542,5 +552,5 @@ func _process(delta: float) -> void:
 		(_tint.material as ShaderMaterial).set_shader_parameter("amount", slowed)
 
 	var mat := lines.material as ShaderMaterial
-	var goal := maxf(clampf((_player.velocity.length() - 16.0) / 20.0, 0.0, 1.0) * (0.45 if _player.gun.hang > 0.0 or _player.gun.floating > 0.0 else 1.0), rush)
+	var goal := maxf(clampf((_player.velocity.length() - 16.0) / 20.0, 0.0, 1.0) * (0.3 if _player.line else (0.45 if _player.gun.hang > 0.0 or _player.gun.floating > 0.0 else 1.0)), rush)
 	mat.set_shader_parameter("strength", lerpf(mat.get_shader_parameter("strength"), goal * Settings.part("lines"), minf(1.0, 8.0 * delta)))

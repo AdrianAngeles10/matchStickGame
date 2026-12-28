@@ -166,6 +166,8 @@ var walk: RoofWalk = null
 var balance := Balance.new()
 ## The grappling gun (scripts/grapple.gd). His once gun.have is on.
 var gun: Grapple
+## The zip line he's hanging on, if any.
+var line: ZipLine = null
 ## Heavy attacks left in him. Refills by itself.
 var breath := 5.0
 ## Counts down while he's bent over, out of breath.
@@ -356,6 +358,8 @@ func heal(amount: int) -> void:
 
 ## Burnt right down. He crumples where he lands and the screen asks what next.
 func _die() -> void:
+	if line:
+		line.lose()
 	dead = true
 	held = true
 	locked_on = null
@@ -395,6 +399,9 @@ func douse() -> void:
 		set_flame(Flame.EMBER)
 
 func reset_to(pos: Vector3) -> void:
+	if line:
+		line.lose()
+		held = false
 	gun.reset()
 	visual.stop_act()
 	locked_on = null
@@ -627,6 +634,8 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3(0, velocity.y - 45.0 * delta, 0)
 		else:
 			balance.move(self, wish, delta)
+	elif line:
+		line.carry(self, delta)
 	elif gun.moves_him():
 		gun.move(wish, delta)
 	elif _dash_left > 0.0:
@@ -1695,7 +1704,9 @@ func is_wall_sliding() -> bool:
 
 func _animate(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0, velocity.z)
-	if attack == "" and walk == null and flat.length() > 1.0 and _wall_lock <= 0.0 and not gun.recoiling():
+	if gun.swinging():
+		facing = gun.ahead
+	elif attack == "" and walk == null and flat.length() > 1.0 and _wall_lock <= 0.0 and not gun.recoiling():
 		facing = flat.normalized()
 	visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-facing.x, -facing.z), minf(1.0, 18.0 * delta))
 	# Stand square on the ramp while surfing, feet touching it.
@@ -1709,7 +1720,7 @@ func _animate(delta: float) -> void:
 	_fire.gravity = walk.global_basis.z * (24.0 + 14.0 * walk.gust) + Vector3.UP * 2.0 if walk and not held else Vector3(0, 5, 0)
 
 	var speed := velocity.length()
-	_trail.strength = clampf((speed - run_speed - 1.5) / 11.0, 0.0, 1.0) * [0.35, 0.8, 1.2][flame] * (0.5 if surfing else 1.0) * (0.3 if gun.hang > 0.0 or gun.floating > 0.0 else 1.0)
+	_trail.strength = clampf((speed - run_speed - 1.5) / 11.0, 0.0, 1.0) * [0.35, 0.8, 1.2][flame] * (0.5 if surfing else 1.0) * (0.14 if gun.hang > 0.0 or line else (0.3 if gun.floating > 0.0 else 1.0))
 	_foot_dust -= delta
 	if _foot_dust <= 0.0:
 		if visual.act == "sprint_stop" and flat.length() > 3.0 and is_on_floor():

@@ -22,6 +22,9 @@ var font_size := 34
 var active := true: set = _set_active
 ## Where sliders and choices start, from the left.
 var split := 0.52
+## Only these rows are drawn, for a list longer than its place.
+var from := 0
+var to := 999
 
 var _drag := -1
 var _frame := 0
@@ -186,7 +189,7 @@ func _draw() -> void:
 	var brush: Font = load(UIStyle.BRUSH)
 	if active and rows.size() > 0:
 		_swipe(Rect2(2, _slide * row_height + 3.0, size.x - 4, row_height - 6.0))
-	for i in rows.size():
+	for i in range(maxi(from, 0), mini(to + 1, rows.size())):
 		var r := rows[i]
 		var y := i * row_height
 		var on := active and i == at

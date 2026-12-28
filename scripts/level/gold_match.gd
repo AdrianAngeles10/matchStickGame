@@ -8,6 +8,8 @@ extends Area3D
 
 var _stick: Node3D
 var _light: OmniLight3D
+var _aura: MatchAura
+var _sparks: CPUParticles3D
 var _time := 0.0
 var _here := true
 
@@ -52,6 +54,19 @@ func _ready() -> void:
 	add_child(cs)
 	if Engine.is_editor_hint():
 		return
+	# Fire all around it and a few sparks going up.
+	_aura = MatchAura.put(self, Vector3(0, 1.62, 0), Vector2(0.34, 0.95), Vector2(3.4, 5.0), 0.5)
+	_sparks = FX.sprite_particles(FX.Shape.TWINKLE, FX.GOLD, 9, 0.10, 1.3)
+	_sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_sparks.emission_sphere_radius = 0.7
+	_sparks.direction = Vector3.UP
+	_sparks.spread = 12.0
+	_sparks.gravity = Vector3.ZERO
+	_sparks.initial_velocity_min = 1.2
+	_sparks.initial_velocity_max = 2.6
+	_sparks.position.y = 1.2
+	add_child(_sparks)
+	_sparks.emitting = true
 	add_to_group("gold_match")
 	if not inputs.is_empty():
 		_show(false)
@@ -65,6 +80,8 @@ func _show(on: bool) -> void:
 	_here = on
 	_stick.visible = on
 	_light.visible = on
+	_aura.visible = on
+	_sparks.emitting = on
 
 func _physics_process(delta: float) -> void:
 	_time += delta

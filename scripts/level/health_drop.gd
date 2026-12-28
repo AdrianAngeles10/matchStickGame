@@ -118,5 +118,5 @@ func _physics_process(delta: float) -> void:
 		p.visual.kick_stretch(4.0)
 		Sfx.play("ignite", 3.0, 1.5)
 		Sfx.play("shink", -5.0, 1.4)
-		get_tree().call_group("hud", "toast", "Good as new", 2.0)
+		get_tree().call_group("hud", "got", ItemPop.FRESH_MATCH)
 		queue_free()

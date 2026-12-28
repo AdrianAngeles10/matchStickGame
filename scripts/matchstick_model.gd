@@ -220,6 +220,22 @@ var _rise := 0.0
 var gun: Grapple
 var _needle_home := Vector3.ZERO
 var _drawn := 0.0
+## The zip line he's hanging on, how well he's got hold of it, and how much he's
+## only hanging on by one hand.
+var line: ZipLine
+var _grip := 0.0
+var _one := 0.0
+## Swings with the other hand every time, like you'd expect.
+var _in_left := false
+var _left := 0.0
+## What he does in the air after letting go: "" is an ordinary somersault.
+var _trick := ""
+var _tricks := 0
+## Feet swung out ahead (+) or behind (-) of the rope, and belly down in a dive.
+var _hip := 0.0
+var _dive := 0.0
+## Turns round his own axis on a long haul.
+var _screw := 0.0
 var _gun_way := Quaternion.IDENTITY
 var _whirl_time := 1.0
 var _stretch := 0.0
@@ -259,10 +275,45 @@ func hurt() -> void:
 	_hurt = 0.45
 	look.flash()
 
-func flip(seconds := 0.46, turns := 1.0) -> void:
+func flip(seconds := 0.46, turns := 1.0, trick := "") -> void:
 	_flip = 1.0
 	_flip_time = seconds
 	_flip_turns = turns
+	_trick = trick
+
+## Off the rope at speed. Never the same one twice in a row.
+func let_go_trick(ahead: bool, up: float) -> void:
+	if not ahead or up < 2.0:
+		flip(0.60, -1.0 if ahead else 1.0, "" if ahead else "layout")
+	else:
+		match _tricks % 4:
+			0: flip(0.62, 1.0)
+			1: flip(0.66, 1.0, "twist")
+			2: flip(0.70, -1.0, "layout")
+			3: flip(0.72, 2.0)
+		_tricks += 1
+	# The next one's for the other hand.
+	_in_left = not _in_left
+
+## Turning round on the rope to swing back the way he came.
+func turn_round() -> void:
+	kick_stretch(1.5)
+
+func zip_off(far: float) -> void:
+	_screw = 1.0 if far > 20.0 else 0.0
+	_flip = 0.0
+	kick_stretch(3.5)
+
+func grab_line(z: ZipLine) -> void:
+	line = z
+	stop_act()
+	_flip = 0.0
+	_burst = 0.0
+	_one = 0.0
+
+func drop_line(early: bool) -> void:
+	flip(0.70 if early else 0.52, -1.0 if early else 1.0, "layout" if early else "")
+	kick_stretch(3.0)
 
 ## Hold the landing of a slam: crouched, needle stuck in the floor.
 func plant() -> void:
@@ -456,6 +507,19 @@ func _base_pose(p: Player, speed: float) -> Dictionary:
 		pose.LegL = Vector3(1.35, 0, -0.25); pose.ShinL = Vector3(-1.5, 0, 0)
 		pose.LegR = Vector3(-0.15, 0, 0.3); pose.ShinR = Vector3(-1.35, 0, 0)
 		pose.aim = -1.45; pose.drop = 0.25
+	elif _flip > 0.24 and _trick == "layout":
+		# Head back, chest out, arms wide: a big slow backflip.
+		var open := smoothstep(1.0, 0.75, _flip)
+		pose.Torso = Vector3(lerpf(-0.2, 0.42, open), 0, 0); pose.Head = Vector3(0.45, 0, 0)
+		pose.LegL = Vector3(lerpf(1.2, -0.30, open), 0, -0.06); pose.ShinL = Vector3(lerpf(-1.4, -0.55, open), 0, 0); pose.LegR = Vector3(lerpf(0.9, -0.45, open), 0, 0.06); pose.ShinR = Vector3(lerpf(-1.4, -0.35, open), 0, 0)
+		pose.ArmL = Vector3(0.1, 0, -1.75); pose.ForeL = Vector3(0.15, 0, 0); pose.ArmR = Vector3(0.1, 0, 1.75); pose.ForeR = Vector3(0.15, 0, 0)
+		pose.aim = 1.6
+	elif _flip > 0.24 and _trick == "twist":
+		# Straight as a stick, arms tucked in, spinning.
+		pose.Torso = Vector3(0.06, 0, 0); pose.Head = Vector3(0.20, 0, 0)
+		pose.LegL = Vector3(0.05, 0, 0.02); pose.ShinL = Vector3(-0.20, 0, 0); pose.LegR = Vector3(-0.15, 0, -0.02); pose.ShinR = Vector3(-0.35, 0, 0)
+		pose.ArmL = Vector3(0.75, 0, 0.45); pose.ForeL = Vector3(1.6, 0, 0); pose.ArmR = Vector3(0.75, 0, -0.45); pose.ForeR = Vector3(1.6, 0, 0)
+		pose.aim = 1.2
 	elif _flip > 0.24:
 		# Tight ball, knees to the chest...
 		pose.Torso = Vector3(-0.95, 0, 0); pose.Head = Vector3(-0.55, 0, 0)
@@ -687,6 +751,110 @@ func _air_pose(pose: Dictionary, up: float) -> void:
 
 # --- The grapple --------------------------------------------------------------
 
+## One swing, there and back. Degrees first, see Grapple.swing_beat(): 0 is the
+## bottom going ahead, 90 the front end, 180 the bottom coming back, -90 the back
+## end. Long and loose on the way down, knees to the chest through the bottom, then
+## he kicks through and lays back. "hip" swings his feet out from under his hand.
+const SWING := [
+	[-135.0, {"Torso": Vector3(0.10, 0.30, 0), "Head": Vector3(0.22, -0.25, 0), "ArmL": Vector3(0.55, 0, -1.50), "ForeL": Vector3(0.40, 0, 0),
+		"LegL": Vector3(-0.10, 0, -0.10), "ShinL": Vector3(-1.05, 0, 0), "LegR": Vector3(-0.70, 0, 0.14), "ShinR": Vector3(-0.40, 0, 0), "hip": -0.30}],
+	[-90.0, {"Torso": Vector3(0.26, 0.40, 0), "Head": Vector3(0.36, -0.30, 0), "ArmL": Vector3(1.10, 0, -1.10), "ForeL": Vector3(0.30, 0, 0),
+		"LegL": Vector3(0.05, 0, -0.16), "ShinL": Vector3(-1.50, 0, 0), "LegR": Vector3(-0.85, 0, 0.16), "ShinR": Vector3(-0.60, 0, 0), "hip": -0.30}],
+	[-50.0, {"Torso": Vector3(0.20, 0.34, 0), "Head": Vector3(0.30, -0.28, 0), "ArmL": Vector3(-0.80, 0, -0.60), "ForeL": Vector3(0.25, 0, 0),
+		"LegL": Vector3(-0.30, 0, -0.06), "ShinL": Vector3(-0.35, 0, 0), "LegR": Vector3(-0.62, 0, 0.08), "ShinR": Vector3(-1.00, 0, 0), "hip": -0.34}],
+	[-24.0, {"Torso": Vector3(-0.58, 0.08, 0), "Head": Vector3(0.34, -0.05, 0), "ArmL": Vector3(3.20, 0, 0.16), "ForeL": Vector3(0.45, 0, 0),
+		"LegL": Vector3(2.10, 0, -0.12), "ShinL": Vector3(-2.35, 0, 0), "LegR": Vector3(1.75, 0, 0.12), "ShinR": Vector3(-2.30, 0, 0), "hip": 0.02}],
+	[3.0, {"Torso": Vector3(-0.48, -0.05, 0), "Head": Vector3(0.28, 0.05, 0), "ArmL": Vector3(2.60, 0, -0.20), "ForeL": Vector3(0.50, 0, 0),
+		"LegL": Vector3(2.25, 0, -0.12), "ShinL": Vector3(-2.20, 0, 0), "LegR": Vector3(2.05, 0, 0.12), "ShinR": Vector3(-2.35, 0, 0), "hip": 0.18}],
+	[22.0, {"Torso": Vector3(0.10, -0.35, 0), "Head": Vector3(-0.08, 0.26, 0), "ArmL": Vector3(0.10, 0, -1.55), "ForeL": Vector3(0.20, 0, 0),
+		"LegL": Vector3(1.95, 0, -0.12), "ShinL": Vector3(-0.15, 0, 0), "LegR": Vector3(1.90, 0, 0.18), "ShinR": Vector3(-2.25, 0, 0), "hip": 0.46}],
+	[46.0, {"Torso": Vector3(0.48, -0.48, 0), "Head": Vector3(-0.48, 0.34, 0), "ArmL": Vector3(-1.10, 0, -1.35), "ForeL": Vector3(0.12, 0, 0),
+		"LegL": Vector3(1.45, 0, -0.22), "ShinL": Vector3(0.0, 0, 0), "LegR": Vector3(1.20, 0, 0.28), "ShinR": Vector3(-2.05, 0, 0), "hip": 0.40}],
+	[90.0, {"Torso": Vector3(0.30, -0.55, 0.10), "Head": Vector3(-0.45, 0.48, 0), "ArmL": Vector3(-0.30, 0, -1.90), "ForeL": Vector3(0.30, 0, 0),
+		"LegL": Vector3(1.05, 0, -0.38), "ShinL": Vector3(-0.55, 0, 0), "LegR": Vector3(0.20, 0, 0.36), "ShinR": Vector3(-1.20, 0, 0), "hip": 0.12}],
+	[135.0, {"Torso": Vector3(-0.15, 0.10, 0), "Head": Vector3(-0.15, 0.10, 0), "ArmL": Vector3(0.60, 0, -1.30), "ForeL": Vector3(0.40, 0, 0),
+		"LegL": Vector3(1.25, 0, -0.10), "ShinL": Vector3(-0.45, 0, 0), "LegR": Vector3(0.95, 0, 0.12), "ShinR": Vector3(-0.75, 0, 0), "hip": 0.34}],
+	[180.0, {"Torso": Vector3(-0.42, 0.20, 0), "Head": Vector3(0.34, -0.20, 0), "ArmL": Vector3(3.10, 0, 0.16), "ForeL": Vector3(0.45, 0, 0),
+		"LegL": Vector3(1.10, 0, -0.10), "ShinL": Vector3(-1.45, 0, 0), "LegR": Vector3(0.65, 0, 0.12), "ShinR": Vector3(-1.65, 0, 0), "hip": 0.10}],
+]
+
+## Smooth all the way round the clock, no corners at the keys.
+func _swing_pose(beat: Vector2) -> Dictionary:
+	var n := SWING.size()
+	var deg := rad_to_deg(beat.x)
+	var i := n - 1
+	for k in n:
+		if deg < SWING[k][0]:
+			i = k - 1
+			break
+	if i < 0:
+		i = n - 1
+	var when := func(k: int) -> float: return SWING[posmod(k, n)][0] + 360.0 * floorf(float(k) / n)
+	if deg < SWING[0][0]:
+		deg += 360.0
+	var t0: float = when.call(i - 1)
+	var t1: float = when.call(i)
+	var t2: float = when.call(i + 1)
+	var t3: float = when.call(i + 2)
+	var u := clampf((deg - t1) / (t2 - t1), 0.0, 1.0)
+	var out := {}
+	for j: String in SWING[0][1]:
+		var p0 = SWING[posmod(i - 1, n)][1][j]
+		var p1 = SWING[posmod(i, n)][1][j]
+		var p2 = SWING[posmod(i + 1, n)][1][j]
+		var p3 = SWING[posmod(i + 2, n)][1][j]
+		var m1 = (p2 - p0) / (t2 - t0) * (t2 - t1) * 0.7
+		var m2 = (p3 - p1) / (t3 - t1) * (t2 - t1) * 0.7
+		var uu := u * u
+		var uuu := uu * u
+		out[j] = p1 * (2.0 * uuu - 3.0 * uu + 1.0) + m1 * (uuu - 2.0 * uu + u) + p2 * (3.0 * uu - 2.0 * uuu) + m2 * (uuu - uu)
+	return out
+
+## The same pose, seen in a mirror.
+static func _mirror(pose: Dictionary) -> Dictionary:
+	var out := pose.duplicate()
+	var other := Vector3(1, -1, -1)
+	for j: String in ["Torso", "Head"]:
+		out[j] = pose[j] * other
+	for j: String in ["Arm", "Fore", "Leg", "Shin"]:
+		out[j + "L"] = pose[j + "R"] * other
+		out[j + "R"] = pose[j + "L"] * other
+	return out
+
+## Hanging off the bar of a zip line: up onto it, legs left behind when it pulls
+## away, then to and fro under it. On a long one he lets go with a hand and has a
+## look round. Feet up for the far end.
+func _line_pose(pose: Dictionary, delta: float) -> void:
+	var t := line.time
+	var hop := smoothstep(ZipLine.HOP * 1.3, 0.0, t)
+	var go := line.swing.x
+	var beat := clampf(go * 1.7 + line._swing_v.x * 0.30, -1.0, 1.0)
+	var front := maxf(beat, 0.0)
+	var back := maxf(-beat, 0.0)
+	var stop := smoothstep(0.45, 0.12, line.left)
+	var look := smoothstep(2.3, 2.6, fmod(t, 5.0)) if fmod(t, 5.0) < 4.2 and line.left > 0.9 and t > 2.0 else 0.0
+	_one = move_toward(_one, 1.0 if look > 0.5 else 0.0, 4.5 * delta)
+	var one := smoothstep(0.0, 1.0, _one)
+	var flap := sin(_time * 14.0) * 0.07 * clampf(line._pace / 20.0, 0.0, 1.0)
+	pose.Torso = Vector3(0.05 + back * 0.22 - front * 0.22, sin(t * 1.9) * 0.10, 0)
+	pose.Head = Vector3(0.02 + back * 0.15 + front * 0.10, -sin(t * 1.9) * 0.10, 0)
+	pose.LegL = Vector3(0.42 + front * 1.40 - back * 0.75 + flap, 0, -0.08); pose.ShinL = Vector3(-0.75 + front * 0.30 + back * 0.25 - flap, 0, 0)
+	pose.LegR = Vector3(0.05 + front * 1.45 - back * 0.65 - flap, 0, 0.10); pose.ShinR = Vector3(-0.85 - front * 0.45 - back * 0.20 + flap, 0, 0)
+	# Pushing off.
+	pose.LegL = pose.LegL.lerp(Vector3(1.55, 0, -0.10), hop); pose.ShinL = pose.ShinL.lerp(Vector3(-1.9, 0, 0), hop)
+	pose.LegR = pose.LegR.lerp(Vector3(-0.35, 0, 0.10), hop); pose.ShinR = pose.ShinR.lerp(Vector3(-0.3, 0, 0), hop)
+	# Bracing for the roof.
+	pose.LegL = pose.LegL.lerp(Vector3(1.75, 0, -0.12), stop); pose.ShinL = pose.ShinL.lerp(Vector3(-0.45, 0, 0), stop)
+	pose.LegR = pose.LegR.lerp(Vector3(1.50, 0, 0.12), stop); pose.ShinR = pose.ShinR.lerp(Vector3(-0.70, 0, 0), stop)
+	if one > 0.0:
+		pose.Torso += Vector3(0.0, -0.55, 0.0) * one
+		pose.Head = pose.Head.lerp(Vector3(-0.22, 0.75, 0.0), one)
+		pose.LegL = pose.LegL.lerp(Vector3(0.75 + flap, 0, -0.30), one); pose.ShinL = pose.ShinL.lerp(Vector3(-1.35, 0, 0), one)
+		pose.LegR = pose.LegR.lerp(Vector3(-0.15 - flap, 0, 0.14), one); pose.ShinR = pose.ShinR.lerp(Vector3(-0.35, 0, 0), one)
+	pose.ArmR = Vector3(3.04 - pose.Torso.x, 0, lerpf(0.22, 0.04, one)); pose.ForeR = Vector3(0.06, 0, 0)
+	pose.ArmL = Vector3(3.04 - pose.Torso.x, 0, -0.26).lerp(Vector3(0.35, 0, -1.45 + sin(_time * 5.0) * 0.12), one); pose.ForeL = Vector3(lerpf(0.06, 0.45, one), 0, 0)
+	pose.drop = 0.0
+
 ## What he does with it in hand: arm out straight when he fires, hanging off the
 ## rope, hauled along behind it, heels dug in when it's a bridge on the hook, and
 ## up by his shoulder when nothing's going on.
@@ -695,20 +863,28 @@ func _gun_pose(p: Player, pose: Dictionary, speed: float) -> void:
 	if _flip > 0.24:
 		return
 	if gun.state == Grapple.SWING:
-		# Legs out ahead of him on the way up, trailing on the way down.
-		var up := clampf(p.velocity.y / 16.0, -1.0, 1.0)
-		var kick := sin(_time * 3.1) * 0.10
-		pose.Torso = Vector3(lerpf(-0.22, 0.30, up * 0.5 + 0.5), 0.12, 0); pose.Head = Vector3(lerpf(0.30, -0.35, up * 0.5 + 0.5), -0.1, 0)
-		pose.ArmR = Vector3(3.02 - pose.Torso.x, 0, -0.10); pose.ForeR = Vector3(0.12, 0, 0)
-		pose.ArmL = Vector3(lerpf(-0.9, 0.5, up * 0.5 + 0.5), 0, -0.9 - kick); pose.ForeL = Vector3(0.45, 0, 0)
-		pose.LegL = Vector3(lerpf(-0.65, 1.55, up * 0.5 + 0.5) + kick, 0, -0.10); pose.ShinL = Vector3(lerpf(-0.70, -0.55, up * 0.5 + 0.5), 0, 0)
-		pose.LegR = Vector3(lerpf(-0.20, 0.95, up * 0.5 + 0.5) - kick, 0, 0.14); pose.ShinR = Vector3(lerpf(-1.25, -1.35, up * 0.5 + 0.5), 0, 0)
+		var beat := gun.swing_beat()
+		var now := _swing_pose(beat)
+		# A small swing is mostly just hanging there.
+		var big := smoothstep(0.08, 0.42, beat.y)
+		var calm := {"Torso": Vector3(0.02, 0.15, 0), "Head": Vector3(0.05, -0.12, 0), "ArmL": Vector3(-0.25, 0, -0.55), "ForeL": Vector3(0.5, 0, 0),
+			"LegL": Vector3(0.45, 0, -0.10), "ShinL": Vector3(-0.85, 0, 0), "LegR": Vector3(0.0, 0, 0.12), "ShinR": Vector3(-0.45, 0, 0), "hip": 0.0}
+		for j: String in calm:
+			pose[j] = lerp(calm[j], now[j], big)
+		pose.ArmR = Vector3(3.06 - pose.Torso.x - pose.hip, 0, -0.08); pose.ForeR = Vector3(0.10, 0, 0)
 		pose.drop = 0.0
 	elif gun.state == Grapple.ZIP:
-		# Pulled out long, arm first.
-		pose.Torso = Vector3(-0.05, 0.2, 0); pose.Head = Vector3(0.55, -0.1, 0)
-		pose.ArmR = Vector3(3.10, 0, -0.05); pose.ForeR = Vector3(0.03, 0, 0); pose.ArmL = Vector3(-0.35, 0, -0.45); pose.ForeL = Vector3(0.25, 0, 0)
-		pose.LegL = Vector3(-0.15, 0, -0.06); pose.ShinL = Vector3(-0.25, 0, 0); pose.LegR = Vector3(0.75, 0, 0.08); pose.ShinR = Vector3(-1.45, 0, 0)
+		# Curls up as it yanks him off his feet, then long and straight behind the
+		# hook, then feet first at whatever's coming.
+		var yank := smoothstep(0.13, 0.03, gun.zip_in)
+		var stop := smoothstep(0.17, 0.05, gun.zip_left)
+		var flap := sin(_time * 24.0) * 0.05
+		pose.Torso = Vector3(0.05, 0.22, 0).lerp(Vector3(-0.55, 0.1, 0), yank).lerp(Vector3(-0.35, 0, 0), stop); pose.Head = Vector3(0.50, -0.15, 0).lerp(Vector3(0.30, 0, 0), maxf(yank, stop))
+		pose.LegL = Vector3(-0.10 + flap, 0, 0.0).lerp(Vector3(1.8, 0, -0.1), yank).lerp(Vector3(1.75, 0, -0.16), stop); pose.ShinL = Vector3(-0.12, 0, 0).lerp(Vector3(-2.1, 0, 0), yank).lerp(Vector3(-1.05, 0, 0), stop)
+		pose.LegR = Vector3(-0.30 - flap, 0, 0.02).lerp(Vector3(1.3, 0, 0.1), yank).lerp(Vector3(1.45, 0, 0.16), stop); pose.ShinR = Vector3(-0.55, 0, 0).lerp(Vector3(-2.0, 0, 0), yank).lerp(Vector3(-1.30, 0, 0), stop)
+		pose.ArmL = Vector3(-0.45, 0, -0.32).lerp(Vector3(2.9, 0, 0.15), yank).lerp(Vector3(0.6, 0, -1.2), stop); pose.ForeL = Vector3(0.10, 0, 0).lerp(Vector3(0.8, 0, 0), yank)
+		pose.hip = 1.0 * stop + 0.25 * yank
+		pose.ArmR = Vector3(3.10 - pose.Torso.x - pose.hip, 0, -0.05); pose.ForeR = Vector3(0.03 + 0.7 * yank, 0, 0)
 		pose.drop = 0.0
 	elif gun.hold > 0.0:
 		var way := global_basis.orthonormalized().inverse() * gun.aim
@@ -724,6 +900,18 @@ func _gun_pose(p: Player, pose: Dictionary, speed: float) -> void:
 			pose.LegL = Vector3(1.25, 0, -0.25); pose.ShinL = Vector3(-1.15, 0, 0); pose.LegR = Vector3(0.35, 0, 0.20); pose.ShinR = Vector3(-1.35, 0, 0)
 		pose.ArmR = Vector3(PI * 0.5 + up + kick * 0.6 - pose.Torso.x, -pose.Torso.y, 0.06); pose.ForeR = Vector3(0.05 + kick * 0.5 + 0.35 * pull, 0, 0)
 		pose.ArmL = Vector3(-0.4, 0, -1.0 - kick * 0.8).lerp(Vector3(PI * 0.5 + up * 0.8 - pose.Torso.x, 0.42, 0.10), pull); pose.ForeL = Vector3(lerpf(0.5, 0.30, pull), 0, 0)
+	elif not p.is_on_floor() and _sailing(p):
+		# Between two swings: reaches up on the way up, then drops belly first with
+		# everything spread, looking for the next one.
+		var fall := smoothstep(4.0, -7.0, p.velocity.y)
+		var flap := sin(_time * 17.0) * 0.07 * fall
+		pose.Torso = Vector3(0.12, 0.25, 0).lerp(Vector3(0.30, 0, 0), fall); pose.Head = Vector3(0.15, -0.2, 0).lerp(Vector3(0.62, 0, 0), fall)
+		pose.ArmL = Vector3(2.2, 0, -0.75).lerp(Vector3(0.15, 0, -1.75 + flap), fall); pose.ForeL = Vector3(0.35, 0, 0)
+		pose.ArmR = Vector3(0.7, 0, 0.95).lerp(Vector3(0.35, 0, 1.55 - flap), fall); pose.ForeR = Vector3(0.7, 0, 0)
+		pose.LegL = Vector3(1.55, 0, -0.14).lerp(Vector3(0.45, 0, -0.42), fall); pose.ShinL = Vector3(-1.75, 0, 0).lerp(Vector3(-1.45 + flap, 0, 0), fall)
+		pose.LegR = Vector3(-0.35, 0, 0.16).lerp(Vector3(-0.40, 0, 0.34), fall); pose.ShinR = Vector3(-0.80, 0, 0).lerp(Vector3(-0.70 - flap, 0, 0), fall)
+		pose.dive = 0.85 * smoothstep(0.0, -12.0, p.velocity.y)
+		pose.drop = 0.0
 	elif not p.is_on_floor():
 		pose.ArmR = Vector3(0.45 - lean, 0, 0.75); pose.ForeR = Vector3(1.2, 0, 0)
 	elif speed > 0.8:
@@ -731,6 +919,10 @@ func _gun_pose(p: Player, pose: Dictionary, speed: float) -> void:
 		pose.ArmR = Vector3(0.10 - lean * 0.7 + s * 0.10, 0, 0.30); pose.ForeR = Vector3(1.45 + s * 0.08, 0, 0)
 	else:
 		pose.ArmR = Vector3(0.15 - lean, -0.1, 0.62); pose.ForeR = Vector3(1.75 + sin(_time * 2.4) * 0.05, 0, 0)
+
+## Still flying from the last swing.
+func _sailing(p: Player) -> bool:
+	return gun.floating > 0.0 or gun.since < 3.0 and p.velocity.length() > 14.0
 
 ## Which way the barrel points, in his own space (forward is -Z).
 func _gun_dir(p: Player, speed: float) -> Vector3:
@@ -744,7 +936,9 @@ func _gun_dir(p: Player, speed: float) -> Vector3:
 
 ## Puts both weapons where they belong: one in his hand, the other put away.
 func _carry(p: Player, speed: float, delta: float) -> void:
-	_drawn = move_toward(_drawn, 1.0 if gun.out else 0.0, 7.5 * delta)
+	_drawn = move_toward(_drawn, 1.0 if gun.out and line == null else 0.0, 7.5 * delta)
+	if _grip > 0.0:
+		_sheathe(_grip)
 	if not gun.have:
 		return
 	var body := global_basis.orthonormalized()
@@ -762,16 +956,28 @@ func _carry(p: Player, speed: float, delta: float) -> void:
 	var k := smoothstep(0.0, 1.0, _drawn)
 	var hand := (_joint.ForeR as Node3D).global_transform
 	var torso := (_joint.Torso as Node3D).global_transform.orthonormalized()
-	var held := Transform3D(Basis(_gun_way), hand * _needle_home)
+	var grip := hand * _needle_home
+	if _left > 0.0:
+		var other := (_joint.ForeL as Node3D).global_transform * (_needle_home * Vector3(-1, 1, 1))
+		grip = grip.lerp(other, smoothstep(0.0, 1.0, _left))
+	var held := Transform3D(Basis(_gun_way), grip)
 	var hip := torso * Transform3D(Basis.looking_at(Vector3(0.10, -0.62, 0.78), Vector3(0, 0.78, 0.62)).scaled(Vector3.ONE * 0.8), Vector3(0.17, 0.10, 0.02))
 	gun.global_transform = hip.interpolate_with(held, k)
-	if k > 0.0:
-		var back := torso * Transform3D(Basis.looking_at(Vector3(-0.77, -0.63, 0.06), Vector3.BACK), Vector3(0.40, 0.76, 0.17))
-		_needle.global_transform = _needle.global_transform.interpolate_with(back, k)
+	if k > 0.0 and _grip <= 0.0:
+		_sheathe(k)
+
+## The needle goes on his back.
+func _sheathe(k: float) -> void:
+	var torso := (_joint.Torso as Node3D).global_transform.orthonormalized()
+	var back := torso * Transform3D(Basis.looking_at(Vector3(-0.77, -0.63, 0.06), Vector3.BACK), Vector3(0.40, 0.76, 0.17))
+	_needle.global_transform = _needle.global_transform.interpolate_with(back, k)
 
 ## Where his right hand is.
 func hand() -> Vector3:
 	return (_joint.ForeR as Node3D).global_transform * _needle_home
+
+func other_hand() -> Vector3:
+	return (_joint.ForeL as Node3D).global_transform * (_needle_home * Vector3(-1, 1, 1))
 
 ## It's in his hand already, no drawing it.
 func show_gun() -> void:
@@ -785,8 +991,15 @@ func hold_gun(g: Grapple, _k: float) -> void:
 	var pose := {}
 	for j in JOINTS:
 		pose[j] = _angle[j]
+	pose.hip = 0.0
+	pose.dive = 0.0
+	if _in_left:
+		pose = _mirror(pose)
 	_gun_pose(p, pose, 0.0)
-	for j in ["Torso", "ArmR", "ForeR", "ArmL"]:
+	if _in_left:
+		pose = _mirror(pose)
+	_left = 1.0 if _in_left else 0.0
+	for j in ["Torso", "ArmR", "ForeR", "ArmL", "ForeL"]:
 		_angle[j] = pose[j]
 		(_joint[j] as Node3D).rotation = _angle[j]
 	_drawn = 1.0
@@ -820,6 +1033,11 @@ func _update_low(p: Player, speed: float, delta: float) -> void:
 		Sfx.play("footstep%d" % randi_range(1, 3), -11.0, 1.35, 0.06)
 		FX.dust(global_position + global_basis.x.normalized() * (0.2 if before % 2 else -0.2), 1, 1.5)
 
+## Turns the whole of him round a point.
+static func _pivot_at(model: Node3D, at: Vector3, axis: Vector3, angle: float) -> void:
+	var r := Basis(axis, angle)
+	model.global_transform = Transform3D(r, at - r * at) * model.global_transform
+
 func animate(p: Player, delta: float) -> void:
 	_time += delta
 	_hurt = maxf(_hurt - delta, 0.0)
@@ -851,23 +1069,44 @@ func animate(p: Player, delta: float) -> void:
 		pose.ShinL += Vector3(-1.5, 0, 0) * give
 		pose.LegR += Vector3(0.55, 0, 0.1) * give
 		pose.ShinR += Vector3(-1.3, 0, 0) * give
-	if gun and _drawn > 0.3 and not act in ["die", "catch", "hero_land"] and not act in STAGED and not p.balance.falling and p.balance.low < 0.5 and p.balance.down <= 0.0:
+	pose.hip = 0.0
+	pose.dive = 0.0
+	if p.is_on_floor() or gun == null or not gun.out:
+		_in_left = false
+	_left = move_toward(_left, 1.0 if _in_left else 0.0, 7.0 * delta)
+	if line:
+		_line_pose(pose, delta)
+	elif gun and _drawn > 0.3 and not act in ["die", "catch", "hero_land"] and not act in STAGED and not p.balance.falling and p.balance.low < 0.5 and p.balance.down <= 0.0:
+		if _in_left:
+			pose = _mirror(pose)
 		_gun_pose(p, pose, speed)
+		if _in_left:
+			pose = _mirror(pose)
 	var rate := 1.0 - exp(-(45.0 if act in STAGED or p.attack != "" or p.is_on_floor() or _flip > 0.0 or _burst > 0.0 else 17.0) * delta)
 	if act == "" and _still > 0.0:
 		rate = 1.0 - exp(-(11.0 if _still > 0.25 else 24.0) * delta)  # settle, don't snap
-	if gun and gun.state == Grapple.SWING:
-		rate = 1.0 - exp(-13.0 * delta)
+	if line:
+		rate = 1.0 - exp(-16.0 * delta)
+	elif gun and gun.state == Grapple.SWING:
+		rate = 1.0 - exp(-24.0 * delta)
+	elif gun and gun.state == Grapple.ZIP:
+		rate = 1.0 - exp(-32.0 * delta)
 	elif gun and gun.hold > 0.0:
 		rate = 1.0 - exp(-55.0 * delta)
 	for j in JOINTS:
 		_angle[j] = (_angle[j] as Vector3).lerp(pose[j], rate)
 		(_joint[j] as Node3D).rotation = _angle[j]
+	# His weight pulls the arm he hangs by a bit longer.
+	var hung_on := 0.16 * gun.hang if gun else 0.0
+	(_joint.ArmR as Node3D).scale.y = 1.0 + 0.34 * _grip + hung_on * (1.0 - _left)
+	(_joint.ArmL as Node3D).scale.y = 1.0 + 0.34 * _grip * (1.0 - _one) + hung_on * _left
 	_aim = lerpf(_aim, pose.aim, rate)
 	_needle.position = _needle_home
 	_needle.scale = Vector3.ONE
 	_needle.rotation = Vector3(_aim - _angle["ArmR"].x - _angle["ForeR"].x - _angle["Torso"].x, 0, 0)
 	_drop = lerpf(_drop, pose.drop, rate)
+	_hip = lerpf(_hip, pose.hip, rate)
+	_dive = lerpf(_dive, pose.dive, 1.0 - exp(-(24.0 if p.is_on_floor() or p.attack != "" else 7.0) * delta))
 
 	# Somersault: explodes into the spin, then eases out and pops open.
 	var was := _flip
@@ -888,8 +1127,17 @@ func animate(p: Player, delta: float) -> void:
 	_tilt = (_tilt + _tilt_v * delta).limit_length(0.35)
 	_whirl = maxf(_whirl - delta, 0.0)
 	var twist := TAU * 2.0 * (1.0 - _whirl / _whirl_time) if _whirl > 0.0 else 0.0
+	if gun and gun.state == Grapple.ZIP and _screw > 0.0 and not gun.staged:
+		# Once round his own axis on the way over.
+		twist += TAU * smoothstep(0.18, 0.80, gun.zip_done) * (-1.0 if _in_left else 1.0)
 	var mid := Vector3.UP * 1.0
 	var pose_basis := Basis(Vector3.UP, twist) * Basis(Vector3.RIGHT, turn)
+	if _flip > 0.0 and _trick == "twist":
+		# Lies flat in the air and spins like a drill.
+		var k := 1.0 - _flip
+		pose_basis = Basis(Vector3.RIGHT, -1.25 * sin(PI * pow(k, 0.8))) * Basis(Vector3.UP, -TAU * 2.0 * smoothstep(0.0, 1.0, k) * (-1.0 if _in_left else 1.0))
+	if _dive > 0.001:
+		pose_basis = Basis(Vector3.RIGHT, -_dive) * pose_basis
 	var lean := Basis(Vector3.RIGHT, _tilt.x) * Basis(Vector3.BACK, _tilt.y)
 	if p.walk and not p.held or p.balance.falling:
 		# The whole stick tips over from the feet.
@@ -900,13 +1148,23 @@ func animate(p: Player, delta: float) -> void:
 	if gun and gun.hang > 0.0 and _flip <= 0.0:
 		# On the rope all of him points along it.
 		var up := (global_basis.orthonormalized().inverse() * gun.rope_way()).normalized()
-		var hung := Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, up), gun.hang * (0.92 if gun.state == Grapple.ZIP else 0.85))) if up.y > -0.98 else Basis.IDENTITY
+		var hung := Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, up), gun.hang * (0.92 * (1.0 - 0.6 * smoothstep(0.17, 0.05, gun.zip_left)) if gun.state == Grapple.ZIP else 0.88))) if up.y > -0.98 else Basis.IDENTITY
 		model.transform = Transform3D(hung, mid - hung * mid) * model.transform
+		if absf(_hip) > 0.001:
+			_pivot_at(model, (hand() if _left < 0.5 else other_hand()), model.global_basis.x.normalized(), _hip)
+	_grip = move_toward(_grip, 1.0 if line and line.time > ZipLine.HOP * 0.45 else 0.0, delta / 0.09)
+	if line:
+		# Swings under the bar with both hands on it, or one.
+		var hold := (hand() + other_hand()) * 0.5
+		_pivot_at(model, hold, global_basis.x.normalized(), line.swing.x * _grip)
+		_pivot_at(model, hold, global_basis.z.normalized(), line.swing.y * _grip)
+		hold = ((hand() + other_hand()) * 0.5).lerp(hand(), smoothstep(0.0, 1.0, _one))
+		model.global_position += (line.bar() - hold) * _grip
 
 	# He stands on the floor, never in it. On top of the train whatever is lowest
 	# (feet, hand, belly) sits right on the surface. Everywhere else he's only ever
 	# lifted, and let down slowly, so a run doesn't turn into bobbing.
-	if p.is_on_floor() and (not p.held or act == "hero_land") and not p.surfing and p.get_floor_normal().y > 0.97:
+	if line == null and p.is_on_floor() and (not p.held or act == "hero_land") and not p.surfing and p.get_floor_normal().y > 0.97:
 		var exact := (p.walk != null and p.attack == "") or act == "hero_land"
 		var want := -_lowest(p.global_position.y)
 		if exact:

@@ -192,7 +192,7 @@ func found_match() -> void:
 	found += 1
 	player.max_health += 1
 	player.heal(player.max_health)
-	get_tree().call_group("hud", "toast", "Golden match %d of %d. More health!" % [found, hidden], 3.0)
+	get_tree().call_group("hud", "got", ItemPop.GOLD_MATCH, "%d/%d" % [found, hidden], 2.0)
 
 ## A new checkpoint also patches him up.
 func reach(c: Checkpoint) -> void:

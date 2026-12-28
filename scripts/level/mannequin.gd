@@ -30,7 +30,7 @@ func _ready() -> void:
 	var coat := CityKit.paint(Color("6a3260"), 0.15)
 	CityKit.disc(_look, 0.55, 0.2, Vector3(0, 0.1, 0), CityKit.paint(CityKit.INK, 0.0))
 	CityKit.disc(_look, 0.09, 1.0, Vector3(0, 0.6, 0), CityKit.paint(CityKit.INK, 0.0))
-	CityKit.disc(_look, 0.42, 1.3, Vector3(0, 1.6, 0), coat)
+	CityKit.disc(_look, 0.42, 1.26, Vector3(0, 1.58, 0), coat)
 	CityKit.disc(_look, 0.55, 0.3, Vector3(0, 2.1, 0), coat)
 	CityKit.box(_look, Vector3(1.5, 0.22, 0.22), Vector3(0, 2.05, 0), skin)
 	CityKit.disc(_look, 0.34, 0.75, Vector3(0, 2.75, 0), skin)

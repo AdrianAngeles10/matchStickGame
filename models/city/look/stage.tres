@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_stage.gdshader" id="1_q75lr"]
+[ext_resource type="Texture2D" path="res://models/city/people.png" id="2_1i1yl"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_q75lr")
+shader_parameter/awake = 0.5
+shader_parameter/people = ExtResource("2_1i1yl")
+shader_parameter/hub = Vector2(-24.499985, -43.000015)

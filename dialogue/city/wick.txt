@@ -1,8 +1,8 @@
 # Old Wick on the square. Four streets, four lamps.
 
 wick: You took the late train. Everybody else took the early one out.
-matchstick: Who put the city out?
-wick blink: One night the big lamp on the tower went dark. Then every window, street by street.
+matchstick: What happened to the lamps?
+wick blink: One night the big one on the tower went dark. Then the four down here, one by one. People stay up all night now, just to have a light on.
 matchstick attack: Then I'll start with the big one.
 wick: Door's shut until the four street lamps burn. Market, canal, store, and the trains downstairs.
 wick hurt: And something moved in up there. I hear it walk around at night.

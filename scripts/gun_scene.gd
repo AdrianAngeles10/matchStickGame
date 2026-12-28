@@ -117,9 +117,8 @@ func _run(l: Level, from: Vector3) -> void:
 	FX.sparks(got, Vector3.UP, FX.GOLD, 24, 11.0, 80.0)
 	FX.shake(0.25)
 	cam.film(at + side * 2.3 + side.cross(Vector3.UP) * -1.5 + Vector3.UP * 1.25, at + Vector3.UP * 1.35, 50.0, 2.6)
-	hud.boss_title("The Grapple", Settings.words("{swap_weapon}: take it out.  Hold {attack}: swing and pull.  {heavy}: fly to it"))
-	await l._pause(2.6)
-	hud.end_title()
+	hud.got(ItemPop.GRAPPLE, "", 1.9)
+	await l._pause(2.1)
 
 	# Of course he has to try it. On the thing it came out of.
 	p.visual.stop_act()

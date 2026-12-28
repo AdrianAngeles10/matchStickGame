@@ -71,6 +71,12 @@ var floating := 0.0
 var hang := 0.0
 ## A cutscene is running it, see stage().
 var staged := false
+## Which way he faces on the rope. Swinging back he keeps looking ahead.
+var ahead := Vector3.FORWARD
+## Being hauled in: how much of the way is behind him (0..1), seconds in, seconds to go.
+var zip_done := 0.5
+var zip_in := 0.3
+var zip_left := 9.0
 
 var _p: Player
 var _queued := ""
@@ -96,6 +102,7 @@ var _goal_spot := Vector3.ZERO
 var _land := Vector3.ZERO
 var _stuck := 0.0
 var _cart: TowCart
+var _zip_far := 1.0
 var _look_wait := 0
 
 var _model: Node3D
@@ -129,6 +136,9 @@ func setup(p: Player) -> void:
 ## `k` says how far it's got.
 func stage(to: Vector3, what: int, k := 1.0) -> void:
 	state = what
+	zip_done = 0.5
+	zip_in = 0.3
+	zip_left = 9.0
 	_at = to
 	_fly = k
 	hold = 0.3
@@ -161,6 +171,18 @@ func zipping() -> bool:
 ## It decides how he moves this tick.
 func moves_him() -> bool:
 	return state == SWING or state == ZIP or (state in [TUG, FOE, TOW] and _p.is_on_floor())
+
+## Where he is in the swing. x goes once round for there and back: 0 is the bottom
+## going ahead, a quarter turn the front end, half a turn the bottom coming back,
+## minus a quarter the back end. y is how big the swing is: 0.5 goes 60 degrees up.
+func swing_beat() -> Vector2:
+	var arm := (_body() - _pivot).normalized()
+	var a := atan2(arm.dot(ahead), -arm.y)
+	var v := _p.velocity - _fix
+	var along := v.dot(ahead * cos(a) + Vector3.UP * sin(a))
+	var high := sin(a * 0.5)
+	var fast := along / (2.0 * sqrt(SWING_PULL * maxf(_len, 4.0)))
+	return Vector2(atan2(high, fast), minf(Vector2(high, fast).length(), 1.0))
 
 ## From him to where the hook is.
 func rope_way() -> Vector3:
@@ -462,6 +484,9 @@ func fire(button: String) -> void:
 		_clang = not wall.is_empty()
 		if _clang:
 			_at = wall.position
+		for z: Node in get_tree().get_nodes_in_group("rings_only"):
+			if (z as RingsOnly).holds(_p.global_position):
+				(z as RingsOnly).missed()
 	else:
 		_at = goal[0]
 		match goal[1] as String:
@@ -619,7 +644,7 @@ func let_go(fly: bool) -> void:
 	_free_air()
 	var fast := v.length()
 	if fast > 15.0:
-		_p.visual.flip(0.62, 1.0 if v.y > 2.0 or randf() < 0.5 else -1.0)
+		_p.visual.let_go_trick(v.dot(ahead) > 0.0, v.y)
 		Sfx.play("whoosh", -5.0, 1.15)
 		_p.camera_rig.kick(5.0)
 	_p.visual.kick_stretch(2.5)
@@ -640,9 +665,11 @@ func _start_swing() -> void:
 	var v := p.velocity
 	var flat := Vector3(v.x, 0, v.z)
 	var wish := p.wish_dir()
-	var ahead := flat.normalized()
+	ahead = flat.normalized()
 	if flat.length() < 6.0:
 		ahead = wish.normalized() if wish.length() > 0.2 else Vector3(_at.x - p.global_position.x, 0, _at.z - p.global_position.z).normalized()
+	if ahead == Vector3.ZERO:
+		ahead = p.facing
 	# Hooked into a wall off to one side he'd only swing into that wall. So he
 	# turns around a spot over his own path instead, and nobody will notice.
 	var to := _at - _body()
@@ -717,17 +744,39 @@ func move(wish: Vector3, delta: float) -> void:
 			_wave = maxf(_wave, 0.35)
 			_p.visual.kick_stretch(3.0)
 		_fix = -away * minf((d - _len) * 13.0, 22.0)
-		# A little help through the bottom.
+		# A little help through the bottom. Just hanging on he keeps going to and
+		# fro, about as high every time.
 		var fast := v.length()
-		if fast > 3.0 and fast < 29.0 and away.y < -0.55 and (wish.length() < 0.1 or wish.dot(v) > 0.0):
+		var free := wish.length() < 0.1
+		var big := swing_beat().y if free else 0.0
+		if fast > 3.0 and fast < 29.0 and away.y < -0.55 and big < 0.56 and (free or wish.dot(v) > 0.0):
 			v += v / fast * 13.0 * delta
+		elif big > 0.62:
+			v *= 1.0 - (big - 0.62) * 2.6 * delta
 	v = v.limit_length(SWING_TOP)
 	_p.velocity = v + _fix
+	_turn(wish, v, delta)
 	if _p.is_on_floor() and _t > 0.3:
 		_goal = maxf(_goal - 3.0 * delta, 4.0)
 	# Over the top: that's as far as it goes.
 	if away.y > 0.12 and v.y < 3.0 and _t > 0.2:
 		let_go(true)
+
+## Follows the swing round corners, but coming back he doesn't spin round. Only if
+## that's where you're steering him.
+func _turn(wish: Vector3, v: Vector3, delta: float) -> void:
+	var flat := Vector3(v.x, 0, v.z)
+	var speed := flat.length()
+	if speed < 4.0:
+		return
+	var way := flat / speed
+	if way.dot(ahead) < 0.0:
+		if wish.length() > 0.3 and wish.normalized().dot(way) > 0.35:
+			ahead = way
+			_p.visual.turn_round()
+			return
+		way = -way
+	ahead = ahead.slerp(way, 1.0 - exp(-minf(speed * 0.5, 9.0) * delta)).normalized() if ahead.dot(way) > -0.98 else way
 
 ## Dash on the rope: a kick along the swing.
 func boost() -> void:
@@ -750,6 +799,10 @@ func _start_zip() -> void:
 	state = ZIP
 	_speed = maxf(ZIP_START, _p.velocity.length())
 	_stuck = 0.0
+	_zip_far = maxf(_goal_spot.distance_to(_body()), 1.0)
+	zip_done = 0.0
+	zip_in = 0.0
+	_p.visual.zip_off(_zip_far)
 	if _ring:
 		_goal_spot = _at + Vector3.DOWN * 1.2
 	_p.surfing = false
@@ -774,6 +827,9 @@ func _zip(delta: float) -> void:
 	_speed = move_toward(_speed, ZIP_TOP, 150.0 * delta)
 	var to := _goal_spot - _body()
 	var far := to.length()
+	zip_in += delta
+	zip_done = clampf(1.0 - far / _zip_far, 0.0, 1.0)
+	zip_left = maxf(far - 0.9 - (_foe.body_radius + 0.8 if _foe else 0.0), 0.0) / _speed
 	if far < maxf(_speed * delta * 1.2, 0.9) + (_foe.body_radius + 0.8 if _foe else 0.0):
 		_arrive()
 		return

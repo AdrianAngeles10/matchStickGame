@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_gold.gdshader" id="1_itntw"]
+[ext_resource type="Texture2D" path="res://models/city/people.png" id="2_63gop"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_itntw")
+shader_parameter/awake = 0.5
+shader_parameter/people = ExtResource("2_63gop")
+shader_parameter/hub = Vector2(-24.499985, -43.000015)
+shader_parameter/night = null
+shader_parameter/dusk = null
+shader_parameter/metal = null
+shader_parameter/other = null

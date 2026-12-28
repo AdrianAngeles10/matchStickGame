@@ -44,6 +44,7 @@ var _over := 0.0
 ## 0 behind him, 1 over his right shoulder.
 var _shoulder := 0.0
 var _swing := 0.0
+var _line := 0.0
 
 ## The train rocking under him, in radians.
 var rock := 0.0
@@ -281,9 +282,16 @@ func _process(delta: float) -> void:
 	_shoulder = move_toward(_shoulder, 1.0 if player.gun.out and not player.held and s < 0.5 and not flying else 0.0, 4.0 * delta)
 	_swing = move_toward(_swing, 1.0 if player.gun.out and flying else 0.0, (1.6 if flying else 1.2) * delta)
 	if _swing > 0.0 and _mouse_wait <= 0.0 and foe == null and flat.length() > 9.0:
-		# Turns along with him, unless he's looking around.
-		yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), _ease(1.5 * _swing, delta))
+		# Turns along with him, unless he's looking around. Swinging back he keeps
+		# looking ahead, and so does the camera.
+		var along := player.gun.ahead if player.gun.swinging() else vel
+		yaw = lerp_angle(yaw, atan2(-along.x, -along.z), _ease(1.5 * _swing, delta))
 		pitch = lerpf(pitch, -0.10, _ease(0.7 * _swing, delta))
+	# Down a zip line: close, and well off to one side, so you see him swing under it.
+	_line = move_toward(_line, 1.0 if player.line else 0.0, 2.2 * delta)
+	if player.line and _mouse_wait <= 0.0 and flat.length() > 4.0:
+		yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z) - 0.85, _ease(2.6, delta))
+		pitch = lerpf(pitch, -0.10, _ease(2.0, delta))
 	_lead = _lead.lerp(lead, _ease(3.5, delta))
 
 	# Look down when falling fast, up a touch when launched.
@@ -304,7 +312,7 @@ func _process(delta: float) -> void:
 	var target := player.global_position + Vector3.UP * lerpf(1.6, 1.2, s) + player.surf_up * 0.7 * s
 	target += (view.x * 0.95 + Vector3.UP * 0.30) * smoothstep(0.0, 1.0, _shoulder)
 	# At ride speed the easing below would trail behind, so aim ahead by that much.
-	target += vel / 28.0 * maxf(s, _swing * 0.85)
+	target += vel / 28.0 * maxf(maxf(s, _swing * 0.85), smoothstep(0.0, 1.0, _line))
 	_look_over(target, delta)
 	var reach := _free(player.global_position + Vector3.UP * 1.1, target + _lead + _step_off(_over))
 	var here := global_position
@@ -328,7 +336,8 @@ func _process(delta: float) -> void:
 	var fast := clampf((speed - 12.0) / 24.0, 0.0, 1.0)
 	var room := lerpf(distance + (2.0 if player.juggling > 0.0 else 0.0), surf_distance + fast * 0.6, s)
 	room -= 1.5 * smoothstep(0.0, 1.0, _shoulder)
-	room += 0.4 * smoothstep(0.0, 1.0, _swing)
+	# Closer on the rope than you'd think: he's the one to look at.
+	room -= 1.3 * smoothstep(0.0, 1.0, _swing) + 1.5 * smoothstep(0.0, 1.0, _line)
 	if foe and s < 0.5:
 		room += clampf(foe.body_radius * 1.6, 0.6, 3.0) * _lock_view
 	# Close in from above, so nothing he's standing against gets in between.
@@ -341,7 +350,7 @@ func _process(delta: float) -> void:
 	_punch = clampf(_punch + _punch_v * delta, -16.0, 16.0)
 	if player.attack != "" and not player.surfing:
 		fast = 0.0  # keep the view tight in a fight, so the punches read
-	_fov = lerpf(_fov, lerpf(base_fov, lerpf(lerpf(max_fov, surf_fov, s), base_fov + 9.0, _swing), fast) + _wider, _ease(6.0, delta))
+	_fov = lerpf(_fov, lerpf(base_fov, lerpf(lerpf(max_fov, surf_fov, s), base_fov + 7.0, maxf(_swing, _line)), fast) + _wider, _ease(6.0, delta))
 	camera.fov = clampf(_fov + _punch, 40.0, 122.0)
 
 	_dip_v += (-300.0 * _dip - 24.0 * _dip_v) * delta

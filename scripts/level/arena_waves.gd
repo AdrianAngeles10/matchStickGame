@@ -36,7 +36,7 @@ func _ready() -> void:
 		Block.build(b, gate_sizes[i], Color("a03038"), false, Vector3(0, gate_sizes[i].y * 0.5, 0))
 		var side := gate_sizes[i].z > gate_sizes[i].x
 		var wide := maxf(gate_sizes[i].x, gate_sizes[i].z)
-		Block.dress(b, preload("res://models/works/shutter.glb"), Vector3.ZERO, PI * 0.5 if side else 0.0, Vector3(wide / 8.0, gate_sizes[i].y / 7.0, 1))
+		Block.dress(b, preload("res://models/works/shutter.glb"), Vector3(0.013, 0.0, 0.017), PI * 0.5 if side else 0.0, Vector3(wide / 8.0, gate_sizes[i].y / 7.0, 1))
 		_shutters.append(b)
 	if Engine.is_editor_hint():
 		return

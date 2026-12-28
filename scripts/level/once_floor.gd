@@ -9,7 +9,7 @@ extends PuzzleSwitch
 ## # is a pane, . is a hole. The first line is the far side.
 @export var rows: PackedStringArray = ["###", "###", "###"]
 @export var pane := 5.0
-## Room above the glass, so nobody just hops over it all.
+## Room above the glass, so nobody just hops over it all. Nothing to see up there.
 @export var ceiling := 2.7
 ## Seconds a pane holds on after he's left it.
 @export var holds := 0.12
@@ -47,8 +47,6 @@ func _ready() -> void:
 		return
 	# Stops him, not the camera and not a shot.
 	CityKit.solid(self, Vector3(wide * pane, 1.0, rows.size() * pane), Vector3(0, ceiling + 0.5, -rows.size() * pane * 0.5), 8)
-	for c in wide + 1:
-		CityKit.box(self, Vector3(0.12, 0.12, rows.size() * pane), Vector3((c - wide * 0.5) * pane, ceiling, -rows.size() * pane * 0.5), CityKit.paint(CityKit.DULL, 0.3))
 
 ## Middle of a pane, in this node's own space.
 func spot(at: Vector2i) -> Vector3:

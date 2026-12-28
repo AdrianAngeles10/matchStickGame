@@ -46,7 +46,7 @@ func _ready() -> void:
 		Block.build(_body, Vector3(size.x, size.z, size.y), color, false, Vector3(0, size.z * 0.5, size.y * 0.5))
 		if rails:
 			for s: float in [-1.0, 1.0]:
-				CityKit.box(_body, Vector3(0.35, size.z, 0.9), Vector3(s * (size.x * 0.5 - 0.17), size.z * 0.5, -0.45), CityKit.paint(CityKit.HOT, 0.25))
+				CityKit.box(_body, Vector3(0.35, size.z, 0.9), Vector3(s * (size.x * 0.5 - 0.27), size.z * 0.5, -0.47), CityKit.paint(CityKit.HOT, 0.25))
 			for i in int(size.z / 5.0):
 				CityKit.box(_body, Vector3(size.x - 0.8, 0.5, 0.12), Vector3(0, 2.5 + i * 5.0, size.y + 0.03), CityKit.paint(color.darkened(0.35), 0.05))
 	_handle = Node3D.new()

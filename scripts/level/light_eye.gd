@@ -13,7 +13,7 @@ func _ready() -> void:
 	var turn := Basis(Vector3.RIGHT, PI * 0.5)
 	_lid = CityKit.paint(Color("50588f"), 0.15)
 	_dot = CityKit.paint(CityKit.DULL, 0.2)
-	for q: Array in [[1.15, 0.4, CityKit.paint(CityKit.INK, 0.0), 0.0], [1.0, 0.5, _lid, 0.05], [0.62, 0.6, CityKit.paint(CityKit.BONE, 0.3), 0.1], [0.36, 0.7, _dot, 0.14]]:
+	for q: Array in [[1.15, 0.4, CityKit.paint(CityKit.INK, 0.0), 0.0], [1.0, 0.5, _lid, 0.08], [0.62, 0.6, CityKit.paint(CityKit.BONE, 0.3), 0.16], [0.36, 0.7, _dot, 0.23]]:
 		CityKit.disc(self, radius * float(q[0]), q[1], Vector3(0, 0, q[3]), q[2]).basis = turn
 	if not Engine.is_editor_hint():
 		CityKit.solid(self, Vector3(radius * 2.0, radius * 2.0, 0.6))
