@@ -16,6 +16,7 @@ const NAMES := [
 	"deer_stomp1", "deer_stomp2", "deer_stomp3", "deer_hoof", "deer_snort", "deer_bellow", "deer_fall",
 	"door_grind", "door_bang", "scrape",
 	"match_strike", "match_tick", "box_open", "box_shut",
+	"phone_ring", "zap", "wire_snap", "lamp_moan", "post_step1", "post_step2",
 ]
 
 ## Turn all sound effects up or down here (dB). Music has its own volume on
@@ -23,7 +24,7 @@ const NAMES := [
 const EFFECTS_VOLUME := -4.0
 ## Sounds that carry a scene. They skip the squeezer, so the first knock on a door
 ## really is quieter than the third.
-const STAGE := ["deer_stomp1", "deer_stomp2", "deer_stomp3", "deer_snort", "deer_bellow", "deer_fall", "door_grind", "door_bang"]
+const STAGE := ["deer_stomp1", "deer_stomp2", "deer_stomp3", "deer_snort", "deer_bellow", "deer_fall", "door_grind", "door_bang", "lamp_moan"]
 ## The same sound can't start twice within this many seconds.
 const REPEAT_GAP := 0.045
 
