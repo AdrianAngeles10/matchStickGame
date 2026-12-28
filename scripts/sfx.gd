@@ -16,7 +16,7 @@ const NAMES := [
 	"deer_stomp1", "deer_stomp2", "deer_stomp3", "deer_hoof", "deer_snort", "deer_bellow", "deer_fall",
 	"door_grind", "door_bang", "scrape",
 	"match_strike", "match_tick", "box_open", "box_shut",
-	"phone_ring", "zap", "wire_snap", "lamp_moan", "post_step1", "post_step2",
+	"phone_ring", "zap", "wire_snap", "lamp_moan", "post_step1", "post_step2", "mask_crack",
 ]
 
 ## Turn all sound effects up or down here (dB). Music has its own volume on

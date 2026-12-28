@@ -393,14 +393,16 @@ He's in the wagon behind the engine. Walk in and the way out shuts. At half heal
 
 ## The Lineman (level 4 boss, not in the level yet)
 
-He is street lamps and landlines. None of his pieces touch: every one hangs loose on its own spring, and wires are strung between them. His body, his moves and both of his forms are done. The fight comes next.
+He is made of street-lamp posts and landlines, with a porcelain mask that broke once and was mended with gold. His body, his moves and both of his forms are done. The fight comes next.
 
-- `scripts/lineman_model.gd` is his body. `go(pose, delta, speed)` moves him to a pose, `change(0 to 1)` runs him from sad to wild, `ringing` rings his telephone, `twitch` runs current through him, `look` turns his eyes to a spot, `charge` turns all his lamps up or down. He walks by himself: move the node and his feet follow.
-- `scripts/lineman_moves.gd` holds every move as poses with times. Sad: `lantern`, `rake`, `lamps`, `sob`, `knees`. Wild: `stab`, `flurry`, `scream`, `flail`, `leap`.
+- `scripts/lineman_model.gd` is his body. Every post is a curve: its ends go where the pose says, its middle hangs on springs and comes after, so nothing on him moves stiffly. `go(pose, delta, speed)` moves him to a pose, `change(0 to 1)` runs him from sad to angry, `ringing` rings his telephone, `twitch` runs current through him, `look` turns his eyes to a spot, `charge` turns all his lamps up or down. He walks by himself: move the node and his feet follow. After putting him somewhere else in one jump, call `settle()`.
+- `scripts/lineman_moves.gd` holds every move as poses with times. Sad: `lantern`, `rake`, `lamps`, `sob`, `knees`. Angry: `stab`, `flurry`, `scream`, `flail`, `leap`.
 - `scripts/landlines.gd` is the net of wires. `hang(a, b, slack, color)` ties one between two nodes, `weave()` makes the mesh once they all hang, `snap(wire)` cuts one loose. You can use it for any loose cable, not only his.
 - `scripts/bolt.gd` draws a bolt of lightning: `Bolt.strike(parent, from, to)`.
-- His colors are two small palettes, `models/textures/palette_lineman.png` and `palette_lineman_wild.png`. Each row goes from shade to light, and the shades change hue, not only brightness.
-- Lamps go out one by one: `lamps["BeadG0"]["alive"] = 0.0` kills that one.
+- He has three colors: white, gold and red. They are in two small palettes, `models/textures/palette_lineman.png` (his shadows go to violet) and `palette_lineman_wild.png` (they go to crimson). Each row goes from shade to light, and every step is another hue.
+- The gold on his mask is painted from `models/textures/lineman_mask.png`, a picture of how far each spot is from a gold line. So the lines stay sharp up close and nothing lies on top of anything.
+- Nothing on him can flicker: the light on him is drawn in his shader (`shaders/lineman.gdshader`) instead of coming from the level, and his ink line lies a bit deeper than what it goes round.
+- Lamps go out one by one: `lamps["Bell0_"]["alive"] = 0.0` kills that one.
 
 ## Cutscenes
 Hold **E** to skip one. The rest of the scene is played in one go behind a black screen, so everybody ends up where they should. For that to work, wait with `await level.tick()`, `await level._pause(seconds)` or `await level.done(tween)`, never with `get_tree()`, and tell the HUD when it starts and ends: `$HUD.cutscene(true)`.
