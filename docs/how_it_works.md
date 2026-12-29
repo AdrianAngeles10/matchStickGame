@@ -245,6 +245,7 @@ He can clear about 46 m with nothing but jumps and dashes, and much more with at
 | `TowCart` | He tows himself along on it |
 | `LightBeam`, `LightMirror`, `LightEye` | A beam, a mirror that turns an eighth with every pull, and what it has to reach |
 | `CityLamp`, `MothSwarm` | A lamp with a pull chain, and moths that leave for it |
+| `CityWires` | The telephone wires high over the square (`Look/SquareWires`). Each of the four lamps has its own line: once it burns, its light runs up the wire to the clock tower. Colors and how thin the wires get far away: `shaders/city_wire.gdshader` |
 | `NeonSign`, `WindowWall` | Letters you can pull out, windows that light up. With **Loose** set (00011) only those letters come off, and nobody can get it wrong |
 | `RingsOnly` | In here the hook only holds in rings and handles. **Until** ends it: a bridge that's down, say. **Words** is what he's told when he tries a wall anyway |
 | `ItemPop` | The picture at the top of the screen when he picks something up (`scripts/ui/item_pop.gd`). For a new item: put its picture in `ui/` and call `get_tree().call_group("hud", "got", "res://ui/my_item.png")` |
