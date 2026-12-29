@@ -3,8 +3,9 @@ class_name CanalLock
 extends Node3D
 ## A lock on the canal. Three switches: the gate he comes in by, the water, and
 ## the gate he goes out by. The water only moves with both gates shut, and a gate
-## only opens when the water is level on both sides of it. The node is the middle
-## of the chamber at the low water line; he comes from +Z.
+## only opens when the water is level on both sides of it. A gate only shuts with the
+## barge all the way in, so he can't lock himself out. The node is the middle of the
+## chamber at the low water line; he comes from +Z.
 
 @export var wide := 12.0
 @export var long := 18.0
@@ -18,6 +19,8 @@ extends Node3D
 @export var out_switch: NodePath
 ## Floats on it, and on the canal before and after.
 @export var barge: NodePath
+## Any of these puts it all back, and him on the quay.
+@export var again: Array[NodePath] = []
 
 var height := 0.0
 var _want := 0.0
@@ -26,6 +29,7 @@ var _gates: Array[AnimatableBody3D] = []
 var shut := [0.0, 1.0]
 var _shut_want := [0.0, 1.0]
 var _water: Water
+var _starting_over := false
 
 func _ready() -> void:
 	for i in 2:
@@ -47,10 +51,52 @@ func _ready() -> void:
 	(get_node(in_switch) as PuzzleSwitch).changed.connect(func(_on: bool) -> void: _gate(0))
 	(get_node(out_switch) as PuzzleSwitch).changed.connect(func(_on: bool) -> void: _gate(1))
 	(get_node(water_switch) as PuzzleSwitch).changed.connect(func(_on: bool) -> void: _fill())
+	for n in again:
+		(get_node(n) as PuzzleSwitch).changed.connect(func(_on: bool) -> void: start_over())
+
+func _boat() -> TowCart:
+	return get_node_or_null(barge) as TowCart
+
+## The barge is between the two gates, clear of both.
+func barge_in() -> bool:
+	var b := _boat()
+	return b == null or absf(to_local(b.global_position).z) + b.size.z * 0.5 < long * 0.5 - 0.4
+
+## Everything the way it was, whatever he has done.
+func start_over() -> void:
+	if _starting_over:
+		return
+	_starting_over = true
+	var b := _boat()
+	var p := CityKit.hero(self)
+	Sfx.play("gust", 2.0, 0.6)
+	if b and p and b.carries(p):
+		get_tree().call_group("level", "respawn")
+		# The screen is dark by then.
+		await get_tree().create_timer(0.2, false).timeout
+	_put_back()
+	_starting_over = false
+
+func _put_back() -> void:
+	var b := _boat()
+	if b:
+		b._away = 0.0
+		b.at = 0.0
+		b.speed = 0.0
+		b.lift = 0.0
+	height = 0.0
+	_want = 0.0
+	_shut_want = [0.0, 1.0]
+	shut = [0.0, 1.0]
+	_place()
 
 func _gate(i: int) -> void:
 	if _shut_want[i] > 0.5 and absf(height - (0.0 if i == 0 else rise)) > 0.05:
 		CityKit.toast(self, "The water isn't level", 1.6)
+		Sfx.play("clang", -3.0, 0.6)
+		return
+	if _shut_want[i] < 0.5 and not barge_in():
+		CityKit.toast(self, "Bring the barge all the way in first", 2.0)
 		Sfx.play("clang", -3.0, 0.6)
 		return
 	_shut_want[i] = 1.0 - _shut_want[i]
@@ -78,17 +124,11 @@ func _physics_process(delta: float) -> void:
 		shut[i] = move_toward(shut[i], _shut_want[i], delta / 0.9)
 	height = move_toward(height, _want, rise / seconds * delta)
 	_place()
-	var b := get_node_or_null(barge) as TowCart
+	var b := _boat()
 	if b == null:
 		return
 	var z := to_local(b.global_position).z
 	b.lift = 0.0 if z > long * 0.5 else (rise if z < -long * 0.5 else height)
-	if b._away > 4.0 and (b.at > 0.1 or height > 0.0 or _shut_want[0] > 0.5):
-		# He fell in or walked off: everything back the way it was.
-		b._away = 0.0
-		b.at = 0.0
-		b.speed = 0.0
-		height = 0.0
-		_want = 0.0
-		_shut_want = [0.0, 1.0]
-		shut = [0.0, 1.0]
+	if b._away > 1.5 and (b.at > 0.1 or height > 0.0 or _shut_want[0] > 0.5):
+		# He fell in or walked off: it all goes back by itself.
+		_put_back()

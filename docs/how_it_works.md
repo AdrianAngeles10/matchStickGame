@@ -226,6 +226,7 @@ He can clear about 46 m with nothing but jumps and dashes, and much more with at
 | Chimneys | Hit handles 2 and 3, only the third stays open |
 | Lift | 4 2 5 |
 | Scales | The sacks of 1, 4 and 5 |
+| Canal lock | Barge all the way in, back gate, water, front gate. Start over: the lever on the quay, or a white ring on the left wall |
 | Crane pit | Pull from the far side, left, near, right, far, right, far |
 | Warehouse | Blue mirror three pulls. Red one, yellow one |
 | Clock shop | +45 four times, +20 twice (3:40) |
@@ -252,10 +253,10 @@ He can clear about 46 m with nothing but jumps and dashes, and much more with at
 | `Turner` | Turns a quarter every time one of its switches flips |
 | `OnceFloor` | Panes that hold once. Draw the floor with `#` and `.` |
 | `Chimney` + `ChimneyNet` | Lids that flip each other |
-| `MarketScales`, `TownClock`, `GasNet` + `GasValve`, `CraneYard` | One puzzle each, all numbers in the Inspector. The crane's crate slides toward the side he pulls from |
+| `MarketScales`, `TownClock`, `GasNet` + `GasValve`, `CraneYard` | One puzzle each, all numbers in the Inspector. The crane's crate slides his way, along the pit or across it, whichever is more toward him and free. Arrows show where it would go from where he stands, and it stops on the mark |
 | `Mannequin` | Walks while nobody looks, heavy enough for a plate |
 | `TrafficLane` | Cars or a tram, stopped by a switch |
-| `CanalLock`, `PointsRide`, `RocketLift` | Things to ride |
+| `CanalLock`, `PointsRide`, `RocketLift` | Things to ride. The lock has a list `again`: any switch in it puts the barge, the water and both gates back, and him on the quay |
 | `ZipLine` | E: he hops up to the bar and swings under it all the way down. Left and right sway him, Space lets go early. How he swings: `carry()` in `scripts/level/zip_line.gd`. What he does with his arms and legs: `_line_pose()` in `scripts/matchstick_model.gd` |
 | `ClearWall` | Invisible. Stops him, not the camera. **Bars** or **Glass** makes it something to see |
 | `StandOn` | On when he stands there |
